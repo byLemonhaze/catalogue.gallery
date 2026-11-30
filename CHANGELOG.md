@@ -6,6 +6,9 @@ The project now uses [Semantic Versioning](https://semver.org/) for public relea
 
 ## [Unreleased]
 
+- Introduce a guided homepage walk through Refik Anadol, ROBNESS, FVCKRENDER and ACK. Visitors can enter a world directly, follow the official URL, or open the full directory after the fourth visit. The homepage now leads with artist, Stories and website entry points.
+- Refresh the repository overview and visual tour with desktop and mobile screenshots of discovery, the artist walk, Stories, Directory, Dispatch and Apply.
+
 - Bound carousel bending and colour separation, recover from invalid animation timing, and reset movement/hover when leaving the tab. The reported intermittent pink/frozen frame was not reproduced exactly; these safeguards address confirmed timing and state defects.
 - Allow CATALOGUE to be embedded by `https://dax27.xyz`, the owner's development studio, using an exact enforced frame-ancestor allowlist shared by Functions and static responses. See [deployment and embedding](docs/DEPLOYMENT.md#studio-embedding-20-november-2026).
 
