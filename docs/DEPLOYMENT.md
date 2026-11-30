@@ -101,16 +101,22 @@ PR branches can be uploaded explicitly as Cloudflare previews when needed. They 
 
 ### Dashboard upload of the same build
 
-The existing direct-upload project also accepts a ZIP. Build and audit the merged commit as above. Compile the repository’s Pages Functions into the upload directory with Wrangler before creating the ZIP. Run from the repository root with the project’s compatibility date.
+The existing direct-upload project also accepts a ZIP. Build and audit the merged commit as above. In Wrangler 4.59.3, `--outdir` writes a JavaScript module called `index.js`. The dashboard loads this module from `_worker.js` at the root of the ZIP. From the repository root, stage the dashboard package in a temporary directory.
 
 ```sh
-wrangler pages functions build functions --outfile=dist/_worker.js --compatibility-date=2026-01-22 --build-output-directory=dist
-(cd dist && zip -qr ../catalogue-production.zip .)
+upload_dir=$(mktemp -d)
+mkdir "$upload_dir/site"
+cp -R dist/. "$upload_dir/site/"
+wrangler pages functions build functions --outdir="$upload_dir/worker" --compatibility-date=2026-01-22 --build-output-directory=dist &&
+  node --input-type=module --check < "$upload_dir/worker/index.js" &&
+  cp "$upload_dir/worker/index.js" "$upload_dir/site/_worker.js" &&
+  (cd "$upload_dir/site" && zip -qr "$upload_dir/catalogue-production.zip" .) &&
+  echo "$upload_dir/catalogue-production.zip"
 ```
 
 Inspect the ZIP root for `_worker.js`, `_routes.json`, `_headers`, `app-shell.html` and `release.json`. The release file should identify the merged commit. The dashboard accepts up to 1,000 files with a 25 MiB limit per file. Use the regular Wrangler deployment above for larger builds. [Cloudflare direct upload documentation](https://developers.cloudflare.com/pages/get-started/direct-upload/).
 
-In the existing **catalogue** project, choose **Create deployment**, select **Production**, and upload the ZIP. After deployment, compare `https://catalogue.gallery/release.json` with the merged SHA and run `node scripts/check-production.mjs` against the same build. This checks live routing, share metadata, the build entry and retired endpoint responses.
+In the existing **catalogue** project, choose **Create deployment**, select **Production**, and upload the ZIP. After all files upload, choose **Save and deploy**. Open the new deployment’s **Details** and confirm its production status. Compare `https://catalogue.gallery/release.json` with the merged SHA and run `node scripts/check-production.mjs` against the same build. This checks live routing, share metadata, the build entry and retired endpoint responses.
 
 ### Preview Links (for social QA)
 
