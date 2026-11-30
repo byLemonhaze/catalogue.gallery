@@ -108,7 +108,7 @@ function IssueReader({ posts, index }: { posts: DispatchPost[]; index: number })
     const post = posts[index], items = post.items || [];
     const x = dispatchLink(post.xUrl);
     return <main id="main-content" className="edition-reader">
-        <div className="reader-head"><h1>Dispatch</h1><div className="reader-date"><time dateTime={post.issueDate}>{fullDate(post)}</time>{items.length > 0 && <><i>/</i><span>{items.length} {items.length === 1 ? 'brief' : 'briefs'}</span></>}</div><EditionIndex posts={posts} current={post}/></div>
+        <div className="reader-head"><h1>Dispatch</h1><div className="reader-date"><time className="dispatch-issue-date" dateTime={post.issueDate}>{fullDate(post)}</time>{items.length > 0 && <><i>/</i><span>{items.length} {items.length === 1 ? 'brief' : 'briefs'}</span></>}</div><EditionIndex posts={posts} current={post}/></div>
         <div className="edition-content">
             {items.map((item, i) => <Story articles={articles} key={item.number} item={item} lead={i === 0} count={items.length}/>)}
             {!items.length && <p className="reader-copy">{post.body}</p>}

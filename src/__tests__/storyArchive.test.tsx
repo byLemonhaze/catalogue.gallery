@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { ArticleList } from '../components/ArticleList';
 import type { ArticleRecord } from '../types/article';
 
-const articles: ArticleRecord[] = Array.from({ length: 13 }, (_, index) => ({
+const articles: ArticleRecord[] = Array.from({ length: 16 }, (_, index) => ({
     id: 'story-' + index,
     title: index === 0 ? 'Bård Ionson' : 'Work ' + index,
     excerpt: 'From the archive',
@@ -25,7 +25,7 @@ afterEach(cleanup);
 it('links to a shareable slice of the archive and keeps the featured stories searchable', () => {
     openIndex('/stories/?page=2');
     expect(screen.getByText('9–11 of 11 stories')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Work 10' })).toHaveAttribute('href', '/stories/story-10/');
+    expect(screen.getByRole('link', { name: 'Work 14' })).toHaveAttribute('href', '/stories/story-14/');
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'bard' } });
     expect(screen.getByText('1 story')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Preview Bård Ionson' })).toBeInTheDocument();

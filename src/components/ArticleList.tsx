@@ -7,6 +7,7 @@ import type { ArticleRecord } from '../types/article';
 import '../stories.css';
 
 const pageSize = 8;
+const featureCount = 5;
 const monthFormatter = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const dayFormatter = new Intl.DateTimeFormat('en-GB', { month: 'short', day: '2-digit', timeZone: 'UTC' });
 const fold = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
@@ -23,7 +24,7 @@ const subscribe = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
 
-function StoryImage({ story, width, priority = false }: { story: ArticleRecord; width: number; priority?: boolean }) {
+function StoryImage({ story, width, priority = false, sizes = '(max-width: 720px) 55vw, 33vw' }: { story: ArticleRecord; width: number; priority?: boolean; sizes?: string }) {
     if (!story.thumbnailUrl || story.thumbnailUrl === '/logo.png') return null;
     const url = previewImage(story.thumbnailUrl, width);
     if (url === '/logo.png') return null;
@@ -31,7 +32,7 @@ function StoryImage({ story, width, priority = false }: { story: ArticleRecord; 
         ? [360, 640, 960, 1440].map(w => previewImage(story.thumbnailUrl, w) + ' ' + w + 'w').join(', ')
         : undefined;
     const dimensions = /-(\d+)x(\d+)\.[a-z]+(?:[?#]|$)/i.exec(story.thumbnailUrl);
-    return <img width={dimensions ? Number(dimensions[1]) : undefined} height={dimensions ? Number(dimensions[2]) : undefined} src={url} srcSet={srcSet} sizes={priority ? '(max-width: 720px) 92vw, 56vw' : '(max-width: 720px) 55vw, 33vw'} alt="" loading={priority ? 'eager' : 'lazy'} decoding="async" />;
+    return <img width={dimensions ? Number(dimensions[1]) : undefined} height={dimensions ? Number(dimensions[2]) : undefined} src={url} srcSet={srcSet} sizes={sizes} alt="" loading={priority ? 'eager' : 'lazy'} decoding="async" />;
 }
 
 export function ArticleList({ articles, loading = false }: { filter?: 'interview' | 'blog' | 'all'; articles: ArticleRecord[]; loading?: boolean }) {
@@ -45,7 +46,7 @@ export function ArticleList({ articles, loading = false }: { filter?: 'interview
     const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
     const query = ready ? params.get('q') || '' : '';
     const requestedMonth = ready ? params.get('month') || '' : '';
-    const features = articles.slice(0, 2);
+    const features = articles.slice(0, featureCount);
     const dates = articles.map(story => ({ story, date: dateOf(story) })).sort((a, b) => b.date.localeCompare(a.date));
     const months = [...new Set(dates.map(({ date }) => periodOf(date)))];
     const month = months.includes(requestedMonth) ? requestedMonth : '';
@@ -117,18 +118,25 @@ export function ArticleList({ articles, loading = false }: { filter?: 'interview
     return <main id="main-content" className="stories-page">
         <header className="stories-mast">
             <div><h1>Stories</h1><p>Digital art, in context.</p></div>
-            {articles.length > 2 && <Link className="stories-jump" to={location.pathname + location.search + '#story-archive'}>Browse the archive <span aria-hidden="true">↓</span></Link>}
+            {articles.length > featureCount && <Link className="stories-jump" to={location.pathname + location.search + '#story-archive'}>Browse the archive <span aria-hidden="true">↓</span></Link>}
         </header>
 
         {features.length > 0 && <section className="stories-features" aria-label="Latest stories">
-            {features.map((story, i) => <article key={story.id} id={'feature-' + entryId(story.id)} className={i === 0 ? 'stories-lead' : 'stories-companion'}>
-                <Link {...storyLink(story, true)} className="stories-feature-link" aria-labelledby={'feature-' + story.id}>
-                    <div className="stories-feature-art"><StoryImage story={story} width={i === 0 ? 1440 : 800} priority={i === 0} /></div>
-                    <div className="stories-feature-copy"><time dateTime={dateOf(story) || undefined}>{story.date}</time>
-                        <h2 id={'feature-' + story.id}>{story.title}</h2>
-                        <p>{story.excerpt}</p></div>
-                </Link>
-            </article>)}
+            {features.map((story, i) => {
+                const wide = i === 0 || i === 2;
+                const layout = ['stories-lead', 'stories-companion', 'stories-spotlight'][i] || 'stories-short';
+                return <article key={story.id} id={'feature-' + entryId(story.id)} className={layout}>
+                    <Link {...storyLink(story, true)} className="stories-feature-link" aria-labelledby={'feature-' + story.id}>
+                        <div className="stories-feature-art">
+                            <StoryImage story={story} width={wide ? 1440 : 800} priority={i === 0}
+                                sizes={wide ? '(max-width: 700px) 92vw, 54vw' : '(max-width: 700px) 34vw, 32vw'} />
+                        </div>
+                        <div className="stories-feature-copy"><time dateTime={dateOf(story) || undefined}>{story.date}</time>
+                            <h2 id={'feature-' + story.id}>{story.title}</h2>
+                            {i < 3 && <p>{story.excerpt}</p>}</div>
+                    </Link>
+                </article>;
+            })}
         </section>}
 
         {articles.length > 0 && <section className="stories-index" id="story-archive" aria-labelledby="archive-title">
@@ -145,7 +153,7 @@ export function ArticleList({ articles, loading = false }: { filter?: 'interview
             </div>
             <div className="stories-results">
                 <h3 id="story-results" ref={archiveStart} className="stories-range" aria-live="polite" aria-atomic="true" tabIndex={-1}>{filtered.length ? range : 'No stories found'}</h3>
-                {!filtered.length && <p className="stories-empty">{articles.length <= 2 && !query && !month ? 'The latest stories are above.' : 'Try another artist, title or month.'}</p>}
+                {!filtered.length && <p className="stories-empty">{articles.length <= featureCount && !query && !month ? 'The latest stories are above.' : 'Try another artist, title or month.'}</p>}
                 {visible.map(({ story, date }, index) => {
                     const period = periodOf(date);
                     const open = expanded === story.id;

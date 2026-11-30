@@ -3,6 +3,7 @@ import { useArtists, type Artist } from '../hooks/useArtists';
 import { useMotionPreference } from '../hooks/useMotionPreference';
 import { profileImage } from '../lib/profilePresentation';
 import { sortDirectory, shuffleDirectory, type DirectoryOrder } from '../lib/directoryOrder';
+import { SiteLink } from './SiteLink';
 import { ProfileLink } from './ProfileLink';
 
 const kindName = (artist: Artist) => artist.type === 'gallery' || artist.type === 'collection' ? 'Curated space' : 'Artist';
@@ -45,7 +46,10 @@ export function ArtistList() {
     const step = (n: number) => select(filtered[(index + n + filtered.length) % filtered.length].id);
 
     return <main id="main-content" className={'directory-page artist-register' + (reduced ? ' is-reduced' : '')}>
-        <div className="page-heading"><h1>Artists &amp; Galleries</h1></div>
+        <header className="register-heading">
+            <div><h1>Directory</h1><p>Artists &amp; galleries</p></div>
+            <SiteLink to="/submit/">Join the directory</SiteLink>
+        </header>
         <div className="directory-tools">
             <label className="directory-search"><span className="sr-only">Search directory</span><input type="search" value={query} onChange={e => {setQuery(e.target.value);setActiveId(null);}} placeholder="Find an artist or gallery"/></label>
             <div className="filter-tabs" role="group" aria-label="Profile type">{['All','Artists','Galleries'].map(value => <button key={value} aria-pressed={kind === value} onClick={() => {setKind(value);setActiveId(null);}}>{value}</button>)}</div>
@@ -73,7 +77,7 @@ export function ArtistList() {
                         {filtered.length>1 && <><button type="button" aria-label="Previous artwork" onClick={()=>step(-1)}>←</button><button type="button" aria-label="Next artwork" onClick={()=>step(1)}>→</button></>}
                     </div>
                 </div>
-                <ProfileLink artist={shown} className="text-link">Open profile <span aria-hidden="true">↗</span></ProfileLink>
+                <ProfileLink artist={shown} className="text-link">Open profile</ProfileLink>
             </aside>}
             <div className="register-names">
                 {letters.length>1 && <label className="register-jump">Jump to letter
@@ -92,7 +96,6 @@ export function ArtistList() {
                             onPointerLeave={()=>clearTimeout(hoverTimer.current)}>
                             <span className="register-letter" aria-hidden="true">{group}</span>
                             <div><h2>{artist.name}</h2>{artist.subtitle&&<p>{artist.subtitle}</p>}</div>
-                            <span className="register-open" aria-hidden="true">↗</span>
                         </ProfileLink>
                     </li>;
                 })}</ol>

@@ -1,10 +1,8 @@
-@import './editorial-fonts.css';
-
 .edition-reader, .join-directory {
-  --serif: 'Catalogue Spectral', Georgia, serif;
-  --sans: 'Catalogue Source Sans', 'Helvetica Neue', Arial, sans-serif;
+  --serif: var(--catalogue-display);
+  --sans: var(--catalogue-sans);
   --mono: var(--catalogue-mono, 'IBM Plex Mono', monospace);
-  --reading-link: #c6cdf1;
+  --reading-link: var(--catalogue-reading-link);
   width: min(90%, 1280px);
   margin: 0 auto;
   padding: clamp(28px, 4vw, 66px) 0 clamp(60px, 8vw, 128px);
