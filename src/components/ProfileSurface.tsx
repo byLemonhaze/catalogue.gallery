@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { SiteLink as Link } from './SiteLink';
 import { useMotionPreference } from '../hooks/useMotionPreference';
-import { createProfileVortex } from '../lib/profileVortex';
+import { createProfileVortex, createWalkCurtain } from '../lib/profileVortex';
 
-function WorldPreview({ website, name, src, reduced }: { website: string; name: string; src: string; reduced: boolean }) {
+export function WorldPreview({ website, name, src, reduced, curtainProgress }: { website: string; name: string; src: string; reduced: boolean; curtainProgress?: number }) {
+    const curtain = curtainProgress !== undefined;
     const [loaded,setLoaded]=useState(false);
     const [failed,setFailed]=useState(false);
     const [coverReady, setCoverReady] = useState(false);
@@ -34,7 +35,8 @@ function WorldPreview({ website, name, src, reduced }: { website: string; name: 
         const update = (state: 'ready' | 'fallback') => { if (!cancelled) setRendererState(state); };
         if (!reduced && canvas.current && typeof WebGLRenderingContext !== 'undefined') {
             canvas.current.dataset.ready = 'pending';
-            renderer.current = createProfileVortex(canvas.current, src, update);
+            const create = curtain ? createWalkCurtain : createProfileVortex;
+            renderer.current = create(canvas.current, src, update);
         }
         if (!renderer.current) queueMicrotask(() => update('fallback'));
         // GPU/proxy loading must not hold a decoded artwork forever. Fall back to its fade.
@@ -43,24 +45,25 @@ function WorldPreview({ website, name, src, reduced }: { website: string; name: 
                 renderer.current?.destroy(); renderer.current = null;
                 canvas.current.dataset.ready = 'false'; update('fallback');
             }
-        }, 10000);
+        }, curtain ? 1800 : 10000);
         return () => { cancelled = true; clearTimeout(timeout); renderer.current?.destroy(); renderer.current = null; };
-    }, [src, reduced]);
+    }, [src, reduced, curtain]);
     const open = loaded && coverReady && !failed && (reduced || rendererState !== 'pending');
-    useEffect(() => { renderer.current?.open(open); }, [open, rendererState]);
+    useEffect(() => { renderer.current?.open(open ? curtainProgress ?? true : false); }, [open, rendererState, curtainProgress]);
     useEffect(()=>{
         if(loaded || failed)return;
         const frame=iframe.current;
         const fail=()=>setFailed(true);
         frame?.addEventListener('error',fail);
-        const timeout=window.setTimeout(fail,10000);
+        const timeout=window.setTimeout(fail,curtain ? 25000 : 10000);
         return ()=>{clearTimeout(timeout);frame?.removeEventListener('error',fail);};
-    },[loaded,failed]);
-    return <span className="profile-portal" data-open={open} data-loaded={loaded && !failed} data-cover-ready={coverReady} data-renderer={rendererState} data-reduced={reduced} aria-hidden="true">
+    },[loaded,failed,curtain]);
+    return <span className={curtain ? "profile-portal walk-portal" : "profile-portal"} data-open={open} data-loaded={loaded && !failed} data-cover-ready={coverReady} data-renderer={rendererState} data-reduced={reduced} aria-hidden="true">
         {!failed && <iframe ref={iframe} src={website} title={`${name} website preview`} tabIndex={-1} sandbox="allow-scripts allow-same-origin" allow="autoplay 'none'; camera 'none'; microphone 'none'" referrerPolicy="no-referrer" onLoad={()=>setLoaded(true)}/>}
-        <img ref={cover} className="portal-fallback" src={src} alt="" draggable="false"/>
+        <img ref={cover} className={curtain ? "walk-cover" : "portal-fallback"} src={src} alt="" draggable="false"/>
         {!reduced && <canvas ref={canvas}/>}
-        {!open && !failed && <span className="portal-loading"/>}
+        {curtain && curtainProgress > 0 && !loaded && !failed && <span className="walk-loading">Loading site…</span>}
+        {!curtain && !open && !failed && <span className="portal-loading"/>}
     </span>;
 }
 export function ProfileSurface({ src, name, framed, to, state, website, returningFromWorld = false }: { src?: string; name: string; framed: boolean; to?: string; state?: unknown; website?: string; returningFromWorld?: boolean }) {

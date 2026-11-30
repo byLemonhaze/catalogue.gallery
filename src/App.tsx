@@ -113,6 +113,7 @@ export const AppContent = () => {
             element={
               <HomeExperience
                 artists={randomizedArtists}
+                previewEnabled={!backgroundLocation}
                 discovery={discovery}
                 loading={loading}
                 artistsError={artistsError}

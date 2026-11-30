@@ -1,6 +1,6 @@
 # CATALOGUE.gallery architecture
 
-Current system map, reconciled 12 November 2026. [Documentation index](README.md).
+Current system map, updated 30 November 2026. [Documentation index](README.md).
 
 ## Components and boundaries
 
@@ -21,9 +21,11 @@ Sanity is the current public content source. Historical Dispatch also has a bund
 
 The dark interface pairs Spectral for the masthead, story headlines and article text with Source Sans 3 for the artist index, navigation and captions. IBM Plex Mono sets dates and counters. The masthead includes the handwritten `.gallery` signature. The header links Directory, Stories, Dispatch, Apply and Search.
 
-The homepage opens with the WebGL artist carousel, context rail and Counterpoint Dispatch transcript. Over the artwork, a mouse wheel or trackpad scroll browses artists in either direction. Outside the artwork, scrolling moves down to the feature spreads and headline list. On touchscreens, a horizontal swipe browses artists and a vertical swipe scrolls the page. The directory offers an artwork preview beside the name index and a compact names-only view. Both support search, filters, sorting and Shuffle. Unified search includes profiles, Stories and Dispatch.
+The homepage opens with the WebGL artist carousel, context rail and Counterpoint Dispatch transcript. Over the artwork, a mouse wheel or trackpad scroll browses artists in either direction. Outside the artwork, scrolling leads to the guided artist walk and the latest Stories. On touchscreens, a horizontal swipe browses artists and a vertical swipe scrolls the page. The directory offers an artwork preview beside the name index and a compact names-only view. Both support search, filters, sorting and Shuffle. Unified search includes profiles, Stories and Dispatch.
 
-Profile links from discovery/search open a dialog over the current location; direct URLs render a standalone profile. Reviewed `shortBio` falls back to the existing subtitle, never internal `contentBio`. A ready website preview can reveal inside the profile image before entry. Thus embedding exists in **both profile preview and fullscreen world**, not solely the world route.
+The homepage offers direct entry to a featured world and a guided sequence of Refik Anadol, ROBNESS, FVCKRENDER and ACK. The walk mounts up to two eligible nearby previews, holds a spread only when it fits the viewport and follows native scrolling in both directions. Offscreen previews are released. Reduced motion retains stills and direct visit links. Opening a profile or world suspends the homepage previews.
+
+Carousel, directory and search profile links open a dialog over the current location. The walk’s **Enter world** links carry that background location and opener directly to the world route. Exiting the world returns to the profile. Closing the dialog restores the original opener. Direct profile URLs render a standalone profile. The public biography uses the reviewed `shortBio` or subtitle. Website previews appear in eligible profiles and walk frames, and the full website is shown in the world viewer.
 
 Enter world navigates to `/artist/:id/world/` or `/gallery/:id/world/`. These noindex routes canonicalize to the public profile, preserve the originating exploration, and provide a compact movable Exit control. Known blocked embeds use a clear external-site fallback. Third-party website content is outside Catalogue's control.
 

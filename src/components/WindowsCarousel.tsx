@@ -283,7 +283,7 @@ export function WindowsCarousel({ artists, discoveryReady = true, memory, onReme
             else jump(Math.round(next));
         }}/></label>
     </div>
-    <div className="window-bottom"><span><span className="gesture-pointer">Scroll, drag or use arrow keys.</span><span className="gesture-touch">Swipe sideways to explore. Scroll down for stories.</span></span><Link to="/artists/">View all artists</Link><button aria-pressed={reduced} onClick={toggleReduced}>Motion: {reduced ? 'reduced' : 'full'}</button></div>
+    <div className="window-bottom"><span><span className="gesture-pointer">Scroll, drag or use arrow keys.</span><span className="gesture-touch">Swipe sideways to explore artists.</span></span><Link to="/artists/">View all artists</Link><button aria-pressed={reduced} onClick={toggleReduced}>Motion: {reduced ? 'reduced' : 'full'}</button></div>
     {import.meta.env.DEV && <fieldset className="carousel-feel-review"><legend>Local review · drag feel</legend>{(Object.keys(carouselFeels) as CarouselFeel[]).map(mode => <button key={mode} aria-pressed={feel === mode} onClick={() => { release(true); feelRef.current = mode; setFeel(mode); target.current = current.current; hold(); }}>{carouselFeels[mode].label}</button>)}</fieldset>}
   </div>;
 }

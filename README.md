@@ -2,51 +2,30 @@
 
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/byLemonhaze/catalogue.gallery/badge)](https://securityscorecards.dev/viewer/?uri=github.com/byLemonhaze/catalogue.gallery) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/12104/badge)](https://www.bestpractices.dev/projects/12104)
 
-**Digital art. Independent worlds.**
+**Find the artists. Enter their worlds.**
 
-CATALOGUE is a publication and discovery platform that takes visitors into artists’ and galleries’ own websites. Discover a practice through the moving Windows carousel, open a profile, then enter the artist’s world. Read longer editorial work in **Stories** and follow the daily news through **Dispatch**.
+CATALOGUE is an independent publication and discovery platform for digital art. Browse artists, read their stories, or open an artist’s own website inside CATALOGUE and return to the spot you left.
 
-[Explore Catalogue](https://catalogue.gallery) · [Visual tour](docs/presentation/README.md) · [Browse the directory](https://catalogue.gallery/artists/) · [Read Stories](https://catalogue.gallery/stories/) · [Daily Dispatch](https://catalogue.gallery/dispatch/)
+[Visit CATALOGUE](https://catalogue.gallery) · [Browse artists](https://catalogue.gallery/artists/) · [Read Stories](https://catalogue.gallery/stories/) · [Daily Dispatch](https://catalogue.gallery/dispatch/)
 
-![Windows artist carousel beside the Counterpoint daily news transcript on Catalogue's dark homepage](docs/review/dispatch-studies-02/home-counterpoint.png)
+![The Windows carousel beside the homepage discovery links and the daily Dispatch transcript](docs/review/2026-11-30/home-desktop.jpg)
 
-*Discovery in motion, daily news alongside it. The Windows stage preserves individual image proportions; Counterpoint reveals the day's headlines in lilac text.*
+## The artist walk
 
-Screenshots below are real November review captures. Some precede the Content Lab → Stories rename; they document the selected layouts, not today's live content. [Capture record and full platform tour](docs/presentation/README.md#capture-record).
+Scroll past the carousel for four visits to artist-owned websites. Start with the scale of a Refik Anadol installation, look through ROBNESS’s archive, follow the light across FVCKRENDER’s exhibition photographs, then explore colour in ACK’s collections. Each stop pairs a framed preview with **Enter world** and the artist’s official address. **Browse all artists** follows the fourth stop.
 
-## Catalogue 0.2
-
-The second-generation experience brings together the Windows WebGL carousel, a dark-only visual system, the Constellation identity, editorial page transitions and a mobile-ready directory. Artist-owned websites remain at the centre of discovery.
-
-- **Discover:** touch, wheel and keyboard browsing; directory search, sorting, Shuffle and an A–Z artist index with an artwork preview.
-- **Enter:** profile previews reveal the artist’s website before entry; a compact movable exit keeps Catalogue within reach.
-- **Read:** featured stories and a reading list on the homepage, alongside the Counterpoint transcript from the daily Dispatch.
-- **Share:** server-rendered public pages, canonical URLs, permanent legacy redirects and audited social previews.
-
-[0.2 release notes](docs/releases/v0.2.0.md) · [Latest published release](https://github.com/byLemonhaze/catalogue.gallery/releases/latest) · [Changelog](CHANGELOG.md)
+![Refik Anadol’s framed website preview with its guide to scale and the two ways to visit](docs/review/2026-11-30/walk-desktop.jpg)
 
 ## Experience in pictures
 
-| Meet an artist | Read the context |
-| --- | --- |
-| ![Lars Wander profile with his real website revealed inside the image surface and an Enter world action](docs/review/typography-polish/profile-auto-reveal-desktop.png) | ![Stories desktop archive with large display typography and two editorial images](docs/review/navigation-sharing/stories-desktop.png) |
-| A profile introduces the practice. Its miniature website reveals automatically before the visitor chooses to enter. | Stories gives artists, works and ideas a longer editorial treatment. |
+| Discover an artist | Read a story | Follow the Dispatch |
+| --- | --- | --- |
+| <img src="docs/review/2026-11-30/directory-mobile.jpg" alt="Mobile artist index with search, sorting and an artwork preview" width="250" /> | <img src="docs/review/2026-11-30/stories-mobile.jpg" alt="Stories opening with its featured work by Toyen" width="250" /> | <img src="docs/review/2026-11-30/dispatch-mobile.jpg" alt="The dated Dispatch edition opening with its first brief" width="250" /> |
+| Browse the A–Z index by artwork or name. | Five featured stories lead into a searchable, month-filtered archive. | Read the latest edition or visit a past issue. |
 
-**Dispatch — an edition to explore.** The daily news opens into an image-led spread, with the original publishing plates preserved.
+The [visual tour](docs/presentation/README.md) includes the homepage on a phone, the four-stop walk, the reader, and the artist and gallery application. The [capture record](docs/presentation/README.md#capture-record) identifies the version and viewport for each set.
 
-![Daily Dispatch edition with its date, oversized heading and a spread of original illustrated news plates](docs/review/typography-polish/edition-after-desktop.png)
-
-**On smaller screens.** Search and sorting stay within reach; editions and Stories have room to read; Apply follows the same dark system.
-
-| Directory · 390 px | Dispatch archive · 390 px |
-| --- | --- |
-| <img src="docs/review/typography-polish/directory-after-390.png" alt="Mobile directory with search, filters, sort, Shuffle and two artist cards" width="300" /> | <img src="docs/review/typography-polish/dispatch-after-390.png" alt="Mobile Dispatch archive with date search and a full-width edition collage" width="300" /> |
-
-| Stories · 390 px | Apply · 360 px |
-| --- | --- |
-| <img src="docs/review/navigation-sharing/stories-390.png" alt="Mobile Stories archive with introduction and lead story image" width="300" /> | <img src="docs/review/typography-polish/apply-after-360.png" alt="Mobile Apply page with artist and gallery choices and listing requirements" width="277" /> |
-
-The [full visual tour](docs/presentation/README.md) also covers the article reader, unified search, About and the movable world exit/fallback, with source and regression-test references. These are responsive browser captures, not physical-device certification. For the carousel deformation, automatic portal reveal and page transitions, [try the live experience](https://catalogue.gallery); a current motion recording remains a follow-up.
+[0.2 release notes](docs/releases/v0.2.0.md) · [Latest published release](https://github.com/byLemonhaze/catalogue.gallery/releases/latest) · [Changelog](CHANGELOG.md)
 
 ## Stack
 

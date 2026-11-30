@@ -23,7 +23,11 @@ it('renders directory links and complete editorial text before JavaScript runs',
 it('renders homepage discovery without accessing browser storage', async () => {
     const html = await renderPublicPage('/', data);
     expect(html).toContain('href="/artist/test-artist/"');
-    expect(html).toContain('A place to begin digital art in the independent world');
+    expect(html).toContain('Find the artists. Enter their worlds.');
+    expect(html).toContain('href="/artist/test-artist/world/"');
+    expect(html).toContain('href="/#our-mission"');
+    expect(html).toContain('id="our-mission"');
+    expect(html).toContain('A walk through the directory');
     expect(html).not.toContain('hidden id="S:');
 });
 it('uses recorded dates without substituting creation dates or fabricating missing dates', () => {

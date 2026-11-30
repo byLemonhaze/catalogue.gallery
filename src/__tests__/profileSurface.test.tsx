@@ -1,11 +1,11 @@
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import {act,cleanup,fireEvent,render,screen} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
-import {ProfileSurface} from '../components/ProfileSurface';
-import {createProfileVortex} from '../lib/profileVortex';
-vi.mock('../lib/profileVortex', () => ({createProfileVortex: vi.fn(() => null)}));
+import {ProfileSurface,WorldPreview} from '../components/ProfileSurface';
+import {createProfileVortex,createWalkCurtain} from '../lib/profileVortex';
+vi.mock('../lib/profileVortex', () => ({createProfileVortex: vi.fn(() => null), createWalkCurtain: vi.fn(() => null)}));
 beforeEach(()=>{vi.useFakeTimers();vi.stubGlobal('matchMedia',vi.fn(()=>({matches:false,addEventListener:vi.fn(),removeEventListener:vi.fn()})));});
-afterEach(()=>{cleanup();vi.useRealTimers();vi.unstubAllGlobals();vi.mocked(createProfileVortex).mockReset();});
+afterEach(()=>{cleanup();vi.useRealTimers();vi.unstubAllGlobals();vi.mocked(createProfileVortex).mockReset();vi.mocked(createWalkCurtain).mockReset();});
 function setup(website: string | undefined='https://artist.example/') {
     return render(<MemoryRouter><ProfileSurface src="/portrait.jpg" name="Test Artist" framed={false} to="/artist/test/world/" website={website}/></MemoryRouter>);
 }
@@ -121,4 +121,27 @@ it('keeps the artist image on return without ever mounting a website preview or 
     expect(document.querySelector('canvas')).toBeNull();
     expect(createProfileVortex).not.toHaveBeenCalled();
     expect(screen.getByRole('link', {name:'Enter Test Artist’s world'})).toHaveAttribute('href','/artist/test/world/');
+});
+
+it('scrubs the ready curtain in both directions using the same renderer and website', async () => {
+    vi.stubGlobal('WebGLRenderingContext', class {});
+    const renderer = { open: vi.fn(), destroy: vi.fn() };
+    vi.mocked(createWalkCurtain).mockImplementation((_canvas, _src, ready) => { ready('ready'); return renderer; });
+    const preview = (progress: number) => <WorldPreview website="https://ack.art/" name="ACK" src="/ack.jpg" reduced={false} curtainProgress={progress}/>;
+    const view = render(preview(.6));
+    const frame = screen.getByTitle('ACK website preview');
+    fireEvent.load(frame);
+    expect(renderer.open).not.toHaveBeenCalledWith(.6);
+    const cover = view.container.querySelector<HTMLImageElement>('.walk-cover')!;
+    Object.defineProperty(cover, 'naturalWidth', { value: 1200 });
+    cover.decode = () => Promise.resolve();
+    await act(async () => fireEvent.load(cover));
+    await paint();
+    expect(renderer.open).toHaveBeenLastCalledWith(.6);
+    view.rerender(preview(.25));
+    expect(renderer.open).toHaveBeenLastCalledWith(.25);
+    expect(screen.getByTitle('ACK website preview')).toBe(frame);
+    expect(createWalkCurtain).toHaveBeenCalledTimes(1);
+    view.unmount();
+    expect(renderer.destroy).toHaveBeenCalledOnce();
 });
