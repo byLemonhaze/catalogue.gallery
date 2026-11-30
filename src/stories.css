@@ -19,7 +19,7 @@
   color: var(--catalogue-reading-link); font: 500 16px/1.35 var(--catalogue-sans); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px;
 }
 .stories-page .stories-jump { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; white-space: nowrap; }
-.stories-page .stories-features { display: grid; grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr); align-items: start; gap: clamp(36px, 7vw, 112px); padding: clamp(28px, 3.5vw, 54px) 0 clamp(56px, 6.2vw, 96px); }
+.stories-page .stories-features { display: grid; grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr); align-items: start; gap: clamp(32px, 4.2vw, 68px) clamp(36px, 7vw, 112px); padding: clamp(28px, 3.5vw, 54px) 0 clamp(56px, 6.2vw, 96px); }
 .stories-page .stories-features article { min-width: 0; scroll-margin-top: 20px; }
 .stories-page .stories-companion { padding-top: clamp(28px, 5.8vw, 96px); }
 .stories-page .stories-feature-link { display: block; }
@@ -39,7 +39,6 @@
 .stories-page .stories-feature-link:hover h2, .stories-page .stories-entry h5 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
 
 /* A wide third spread turns the eye to the artwork on the right, then two smaller pieces lead into the index. */
-.stories-page .stories-features { row-gap: clamp(32px, 4.2vw, 68px); }
 .stories-page .stories-spotlight { grid-column: 1/-1; padding-block: clamp(28px, 3.4vw, 54px); border-block: 1px solid var(--line); }
 .stories-page .stories-spotlight .stories-feature-link { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); align-items: center; column-gap: clamp(26px, 6vw, 92px); }
 .stories-page .stories-spotlight .stories-feature-art { grid-column: 2; grid-row: 1; }

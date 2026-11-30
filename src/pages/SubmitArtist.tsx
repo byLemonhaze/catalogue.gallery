@@ -4,7 +4,7 @@ import { useApplicationForm } from '../hooks/useApplicationForm';
 import '../edition-reader.css';
 
 export function SubmitArtist() {
-    const { formData, setFormData, previewUrl, imageError, fieldErrors, fileInput, embedCheck, isSubmitting, status, submitDisabled, handleFileChange, handleSubmit } = useApplicationForm();
+    const { formData, setFormData, thumbnailFile, imageError, fieldErrors, fileInput, embedCheck, isSubmitting, status, submitDisabled, handleFileChange, handleSubmit } = useApplicationForm();
     const isArtist = formData.type === 'artist';
 
     return <main id="main-content" className="join-directory">
@@ -48,7 +48,7 @@ export function SubmitArtist() {
                     <input id="contact-email" name="email" type="email" required autoComplete="email" value={formData.email} aria-invalid={!!fieldErrors.email} aria-describedby={fieldErrors.email ? 'contact-email-error' : undefined} onChange={e => setFormData({ ...formData, email: e.target.value })} placeholder="you@your-domain.com" />
                     {fieldErrors.email && <p className="join-error" id="contact-email-error">{fieldErrors.email}</p>}
                 </div>
-                <ApplicationThumbnailField name={formData.name} subtitle={formData.subtitle} type={formData.type} previewUrl={previewUrl} error={imageError} fileInput={fileInput} onChange={handleFileChange} />
+                <ApplicationThumbnailField name={formData.name} subtitle={formData.subtitle} type={formData.type} thumbnailFile={thumbnailFile} error={imageError} fileInput={fileInput} onChange={handleFileChange} />
             </fieldset>
             {status && <p role="alert" className={status.type === 'error' ? 'join-error' : 'join-note'}>{status.message}</p>}
             <button className="join-send" type="submit" disabled={submitDisabled}>{isSubmitting ? 'Sending…' : 'Submit Application'} <span aria-hidden="true">↗</span></button>

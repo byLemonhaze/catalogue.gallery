@@ -4,6 +4,9 @@ export function safeImageUrl(value: unknown): string | undefined {
     try {
         const url = new URL(value, 'https://catalogue.gallery');
         if (url.protocol !== 'https:' || url.username || url.password) return undefined;
-        return value.startsWith('/') ? url.pathname + url.search + url.hash : url.href;
+        const relative = value.startsWith('/') && !url.pathname.startsWith('//');
+        const address = relative ? url.pathname + url.search + url.hash : url.href;
+        // Keep markup delimiters URL-encoded without double-encoding signed paths or query parameters.
+        return address.replace(/</g, '%3C').replace(/>/g, '%3E').replace(/"/g, '%22');
     } catch { return undefined; }
 }

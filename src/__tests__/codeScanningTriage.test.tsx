@@ -6,6 +6,7 @@ import { DispatchThumbnail } from '../components/DispatchThumbnail';
 import { DispatchMedia } from '../components/DispatchMedia';
 import { EditorialImage } from '../components/EditorialCards';
 import { DispatchIssue } from '../pages/Dispatch';
+import { safeImageUrl } from '../lib/imageUrl';
 import { PublicPageContext } from '../lib/publicPageData';
 import type { ArticleRecord } from '../types/article';
 import archive from '../data/dispatch-archive.json';
@@ -43,6 +44,12 @@ it.each(['javascript:alert(123456)', 'data:text/html,<script>alert(1)</script>',
     const { container } = render(<><DispatchThumbnail post={{ ...post, coverUrl: payload }} /><EditorialImage article={{ ...article, thumbnailUrl: payload }} /></>);
     expect(container.querySelectorAll('.dispatch-cover img')).toHaveLength(0);
     expect(container.querySelector('img')).toHaveAttribute('src', '/logo.png');
+});
+
+it('preserves signed query strings and keeps normalized site paths on the original host', () => {
+    const signed = '/art/one%20two.webp?size=640&signature=abc%2Bdef%3D';
+    expect(safeImageUrl(signed)).toBe(signed);
+    expect(safeImageUrl('/art/..//images.example/photo')).toBe('https://catalogue.gallery//images.example/photo');
 });
 
 it('keeps even malformed runtime story numbers inside a fixed fragment link', () => {
