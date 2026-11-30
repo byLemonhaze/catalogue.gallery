@@ -43,17 +43,38 @@ jobs:
                   await document.fonts.ready;
                   await Promise.allSettled([...document.querySelectorAll('.windows-stage img')].map(image => image.decode()));
                 });
+                if (device==='desktop') {
+                  await page.waitForFunction(()=>{
+                    const words=[...document.querySelectorAll('.signal-word-mask > span')];
+                    return words.length>0 && words.every(word=>word.dataset.shown==='true');
+                  },null,{timeout:20000});
+                  await page.waitForTimeout(350);
+                }
                 await page.screenshot({path:output+'/home-'+device+'.jpg',quality:87});
-                const refik=page.locator('li[data-artist="refikanadol"]');
-                await refik.locator('.walk-portrait').evaluate(img=>img.decode());
-                await refik.evaluate(row=>{
-                  const inset=parseFloat(getComputedStyle(row).getPropertyValue('--walk-inset')) || 0;
-                  window.scrollBy({top:row.getBoundingClientRect().top-inset+24,behavior:'instant'});
-                });
-                await refik.getByRole('link',{name:/Enter world/}).waitFor();
-                await refik.locator('.walk-portal[data-open="true"]').waitFor({timeout:25000}).catch(()=>{});
-                await page.waitForTimeout(1800);
-                await page.screenshot({path:output+'/walk-'+device+'.jpg',quality:87});
+                for (const id of ['refikanadol','robness','ack']) {
+                  const row=page.locator('li[data-artist="'+id+'"]');
+                  await row.evaluate(el=>{
+                    const inset=parseFloat(getComputedStyle(el).getPropertyValue('--walk-inset')) || 0;
+                    window.scrollBy({top:el.getBoundingClientRect().top-inset+30,behavior:'instant'});
+                  });
+                  await row.locator('.walk-portrait').evaluate(img=>img.decode());
+                  await row.locator('.walk-portal[data-open="true"]').waitFor({timeout:25000}).catch(()=>{});
+                  let best=-1;
+                  for (let attempt=0;attempt<6;attempt++) {
+                    await page.waitForTimeout(1800);
+                    const rect=await row.locator('.walk-glass').boundingBox();
+                    const shot=await page.screenshot({type:'jpeg',quality:87});
+                    const {entropy}=await require('sharp')(shot).extract({
+                      left:Math.ceil(rect.x+4),top:Math.ceil(rect.y+4),width:Math.floor(rect.width-8),height:Math.floor(rect.height-8)
+                    }).stats();
+                    if (entropy>best) {
+                      best=entropy;
+                      fs.writeFileSync(output+'/'+id+'-'+device+'.jpg',shot);
+                    }
+                    if(best>4.5) break;
+                  }
+                  console.log(device,id,best.toFixed(1));
+                }
                 await page.close();
               }
             } finally {await browser.close();}
@@ -61,7 +82,7 @@ jobs:
           JS
       - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
-          name: catalogue-artist-walk-screenshots
+          name: catalogue-artist-walk-screen-selection
           path: ${{ runner.temp }}/catalogue-captures/*.jpg
           if-no-files-found: error
           retention-days: 3
