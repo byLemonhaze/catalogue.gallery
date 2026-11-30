@@ -1,0 +1,68 @@
+name: Capture artist walk release candidate
+on:
+  push:
+    branches: [release/artist-walk]
+    paths: [.github/workflows/artist-walk-captures.yml]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm run build
+      - name: Capture the built homepage with the published artist data
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/catalogue-browser" --no-audit --no-fund playwright-core@1.56.1
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist > "$RUNNER_TEMP/static-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          node <<'JS'
+          const { chromium } = require(process.env.RUNNER_TEMP + '/catalogue-browser/node_modules/playwright-core');
+          const fs = require('node:fs');
+          const output = process.env.RUNNER_TEMP + '/catalogue-captures';
+          fs.mkdirSync(output, {recursive:true});
+          (async () => {
+            const browser = await chromium.launch({channel:'chrome', args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            try {
+              for (const [device,width,height] of [['desktop',1440,900],['mobile',390,844]]) {
+                const page = await browser.newPage({viewport:{width,height}, isMobile:device==='mobile', hasTouch:device==='mobile', deviceScaleFactor:1});
+                await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+                await page.getByRole('heading',{name:'Find the artists. Enter their worlds.'}).waitFor();
+                await page.locator('.windows-carousel[data-discovery-ready="true"]').waitFor();
+                await page.evaluate(async () => {
+                  await document.fonts.ready;
+                  await Promise.allSettled([...document.querySelectorAll('.windows-stage img')].map(image => image.decode()));
+                });
+                await page.screenshot({path:output+'/home-'+device+'.jpg',quality:87});
+                const refik=page.locator('li[data-artist="refikanadol"]');
+                await refik.locator('.walk-portrait').evaluate(img=>img.decode());
+                await refik.evaluate(row=>{
+                  const inset=parseFloat(getComputedStyle(row).getPropertyValue('--walk-inset')) || 0;
+                  window.scrollBy({top:row.getBoundingClientRect().top-inset+24,behavior:'instant'});
+                });
+                await refik.getByRole('link',{name:/Enter world/}).waitFor();
+                await refik.locator('.walk-portal[data-open="true"]').waitFor({timeout:25000}).catch(()=>{});
+                await page.waitForTimeout(1800);
+                await page.screenshot({path:output+'/walk-'+device+'.jpg',quality:87});
+                await page.close();
+              }
+            } finally {await browser.close();}
+          })().catch(error=>{console.error(error);process.exitCode=1;});
+          JS
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: catalogue-artist-walk-screenshots
+          path: ${{ runner.temp }}/catalogue-captures/*.jpg
+          if-no-files-found: error
+          retention-days: 3
+      - run: npm run audit:shares -- --remote
