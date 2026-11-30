@@ -1,0 +1,70 @@
+name: Package and verify the artist walk production release
+on:
+  push:
+    branches: [release/artist-walk]
+    paths: [.github/workflows/artist-walk-production.yml]
+permissions:
+  contents: read
+jobs:
+  release-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 79be60eac1cba6dede240db61a65f279a2adcb0c
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm run build
+      - run: npm run audit:shares -- --remote
+      - name: Package the verified frontend, public route rules and compiled Pages Functions
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          npm exec --yes --package=wrangler@4.59.3 -- wrangler pages functions build functions --outfile=dist/_worker.js --compatibility-date=2026-01-22 --build-output-directory=dist
+          python3 - <<'PY'
+          import json, os, zipfile
+          from pathlib import Path
+          root=Path('dist')
+          assert json.loads((root/'release.json').read_text())['commit']=='79be60eac1cba6dede240db61a65f279a2adcb0c'
+          assert 'Find the artists. Enter their worlds.' in (root/'index.html').read_text()
+          assert 'walk-directory' in (root/'index.html').read_text()
+          worker=(root/'_worker.js').read_text()
+          assert 'CONTACTS_DB' in worker and 'ASSETS' in worker and 'Content-Security-Policy' in worker
+          assert all((root/name).is_file() for name in ['app-shell.html','_headers','_routes.json','404.html','seo-manifest.json'])
+          assets=sorted(p for p in root.rglob('*') if p.is_file())
+          assert len(assets) <= 1000, len(assets)
+          for asset in assets:
+              assert asset.stat().st_size <= 25*1024*1024, asset
+          target=Path(os.environ['RUNNER_TEMP'])/'catalogue-production.zip'
+          with zipfile.ZipFile(target,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=7) as archive:
+              for asset in assets: archive.write(asset,asset.relative_to(root))
+          print(len(assets),'assets including the compiled worker;',target.stat().st_size,'compressed bytes')
+          PY
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: catalogue-reviewed-production-package
+          path: ${{ runner.temp }}/catalogue-production.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - name: Verify the published release when it reaches the custom domain
+        run: |
+          for i in {1..80}; do
+            if curl -fsS --max-time 10 "https://catalogue.gallery/release.json?verify=79be60eac1cba6dede240db61a65f279a2adcb0c-$i" | jq -e '.commit == "79be60eac1cba6dede240db61a65f279a2adcb0c"' >/dev/null; then
+              for edge_check in 1 2 3 4; do
+                if node scripts/check-production.mjs; then
+                  cat dist/production-smoke.json >> "$GITHUB_STEP_SUMMARY"
+                  exit 0
+                fi
+                sleep 20
+              done
+              exit 1
+            fi
+            sleep 15
+          done
+          exit 1
