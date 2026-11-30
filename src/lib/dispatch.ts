@@ -29,7 +29,7 @@ export function dispatchMedia(post: DispatchPost) {
         ...(post.items || []).filter(item=>item.plateUrl).map(item=>({url:item.plateUrl!,alt:item.plateAlt || item.headline,label:`Story ${String(item.number).padStart(2,'0')}`})),
     ].flatMap(item => {
         const url = safeImageUrl(item.url);
-        return url ? [{ ...item, url }] : [];
+        return url ? [{ url, alt: item.alt, label: item.label }] : [];
     }).filter((item,index,all)=>all.findIndex(other=>other.url===item.url)===index);
 }
 

@@ -1,4 +1,5 @@
 import { useCallback, type ChangeEventHandler, type RefObject } from 'react';
+import { encodeImageUrlDelimiters } from '../lib/imageUrl';
 import { THUMBNAIL_TYPES } from '../../shared/submission';
 
 type Props = {
@@ -15,7 +16,7 @@ export function ApplicationThumbnailField({ name, subtitle, type, thumbnailFile,
     const showPreview = useCallback((image: HTMLImageElement | null) => {
         if (!image || !thumbnailFile) return;
         const url = URL.createObjectURL(thumbnailFile);
-        image.src = url;
+        image.src = encodeImageUrlDelimiters(url);
         return () => URL.revokeObjectURL(url);
     }, [thumbnailFile]);
 
