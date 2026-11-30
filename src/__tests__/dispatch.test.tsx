@@ -29,8 +29,9 @@ it('links the landing issue to the local reading page, independently of Content 
 });
 it('searches the complete archive text',()=>{
     render(<MemoryRouter><PublicPageContext.Provider value={{artists:[],articles:[],editorial:null,dispatches:archive}}><DispatchArchive/></PublicPageContext.Provider></MemoryRouter>);
+    fireEvent.click(screen.getByText('Past editions', {selector: 'summary span'}));
     fireEvent.change(screen.getByRole('searchbox'),{target:{value:'centre pivot'}});
-    expect(screen.getByText('1 editions')).toBeInTheDocument();
+    expect(screen.getByText('1 edition')).toBeInTheDocument();
 });
 it('makes all four issue images independently available for expansion',()=>{
     render(<DispatchMedia post={archive[0]}/>);

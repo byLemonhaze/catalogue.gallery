@@ -8,7 +8,9 @@ export function ScrollToTop() {
 
   useEffect(() => {
     const background = (previous.current.state as { backgroundLocation?: Location } | null)?.backgroundLocation;
+    const sameStoryIndex = /^\/stories\/?$/.test(location.pathname) && /^\/stories\/?$/.test(previous.current.pathname);
     previous.current = location;
+    if (sameStoryIndex) return;
     // Explicit profile dismissal restores the still-mounted page at its existing scroll position.
     if (background && background.pathname === location.pathname && background.search === location.search && background.hash === location.hash) return;
     // If the navigation action is PUSH (new link) or REPLACE, scroll to top.

@@ -1,7 +1,7 @@
 import { useArticleBody } from '../hooks/useArticleBody';
 import { EditorialCard } from './EditorialCards';
 import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { SiteLink as Link } from './SiteLink';
 import ReactMarkdown from 'react-markdown';
 import { useArtists } from '../hooks/useArtists';
@@ -17,6 +17,16 @@ interface ArticleViewProps {
 
 export const ArticleView: React.FC<ArticleViewProps> = ({ articles, loading = false }) => {
     const { id } = useParams<{ id: string }>();
+    const { state } = useLocation();
+    const navigate = useNavigate();
+    const fromIndex = typeof state?.storyIndexSearch === 'string';
+    const archiveSearch = fromIndex ? new URLSearchParams(state.storyIndexSearch).toString() : '';
+    const archiveLink = '/stories/' + (archiveSearch ? '?' + archiveSearch : '') + (fromIndex ? '#' + (state.storyIndexFeature ? 'feature-' : '') + 'story-entry-' + id : '');
+    function returnToIndex(event: React.MouseEvent<HTMLAnchorElement>) {
+        if (!fromIndex || !(window.history.state?.idx > 0) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        navigate(-1);
+    }
     const { artists } = useArtists();
     const article = articles.find(a => a.id === id);
     const body = useArticleBody(article);
@@ -57,6 +67,7 @@ export const ArticleView: React.FC<ArticleViewProps> = ({ articles, loading = fa
 
             {/* Article Content */}
             <article className="pt-28 md:pt-24 pb-32 px-6 max-w-4xl mx-auto">
+                {fromIndex && <Link to={archiveLink} onClick={returnToIndex} className="reader-index-return">← Back to stories</Link>}
                 <header className="mb-16 text-center border-b border-white/10 pb-10">
                     <div className="inline-block mb-6">
                         <span className="px-3 py-1 border border-white/20 text-[10px] font-bold uppercase tracking-[0.2em] text-white/60">
@@ -125,7 +136,7 @@ export const ArticleView: React.FC<ArticleViewProps> = ({ articles, loading = fa
                 {/* Footer Section */}
                 <hr className="my-20 border-white/10" />
                 <div className="flex items-center justify-between">
-                    <Link to="/stories" className="text-[10px] font-bold uppercase tracking-widest text-white/30 hover:text-white transition-colors">
+                    <Link to={archiveLink} onClick={returnToIndex} className="text-[10px] font-bold uppercase tracking-widest text-white/30 hover:text-white transition-colors">
                         All stories
                     </Link>
                     <Link to="/" className="text-[10px] font-bold uppercase tracking-widest text-white/30 hover:text-white transition-colors">

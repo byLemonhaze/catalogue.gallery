@@ -6,6 +6,7 @@ import { DispatchThumbnail } from '../components/DispatchThumbnail';
 import { DispatchMedia } from '../components/DispatchMedia';
 import { EditorialImage } from '../components/EditorialCards';
 import { DispatchIssue } from '../pages/Dispatch';
+import { safeImageUrl } from '../lib/imageUrl';
 import { PublicPageContext } from '../lib/publicPageData';
 import type { ArticleRecord } from '../types/article';
 import archive from '../data/dispatch-archive.json';
@@ -45,14 +46,22 @@ it.each(['javascript:alert(123456)', 'data:text/html,<script>alert(1)</script>',
     expect(container.querySelector('img')).toHaveAttribute('src', '/logo.png');
 });
 
+it('preserves signed query strings and keeps normalized site paths on the original host', () => {
+    const signed = '/art/one%20two.webp?size=640&signature=abc%2Bdef%3D';
+    expect(safeImageUrl(signed)).toBe(signed);
+    expect(safeImageUrl('/art/..//images.example/photo')).toBe('https://catalogue.gallery//images.example/photo');
+});
+
 it('keeps even malformed runtime story numbers inside a fixed fragment link', () => {
     const malformed = 'javascript:alert(1)" onclick="alert(2)';
     const issue = { ...post, coverUrl: null, items: [{ number: malformed as unknown as number, headline: 'Test headline', body: 'Test body', plateUrl: injection }] };
     const { container } = render(<HelmetProvider><MemoryRouter initialEntries={[`/dispatch/${post.slug}/`]}><PublicPageContext.Provider value={{ artists: [], articles: [], editorial: null, dispatches: [issue] }}><Routes><Route path="/dispatch/:slug/" element={<DispatchIssue />} /></Routes></PublicPageContext.Provider></MemoryRouter></HelmetProvider>);
-    const anchor = container.querySelector('nav[aria-label="In this edition"] a');
-    expect(anchor?.getAttribute('href')).toBe(`#story-${malformed}`);
+    fireEvent.click(container.querySelector('.edition-index summary')!);
+    fireEvent.change(container.querySelector('input[type="search"]')!, { target: { value: 'Test headline' } });
+    const anchor = container.querySelector('.edition-row');
+    expect(anchor?.getAttribute('href')).toBe(`/dispatch/${post.slug}/#story-${malformed}`);
     expect(anchor).not.toHaveAttribute('onclick');
-    expect(container.querySelector('.dispatch-story img')?.getAttribute('src')).toContain('https://images.example/');
-    expect(container.querySelector('[onclick], [onerror], .dispatch-story script')).toBeNull();
+    expect(container.querySelector('.reader-plates img')?.getAttribute('src')).toContain('https://images.example/');
+    expect(container.querySelector('[onclick], [onerror], .reader-story script')).toBeNull();
     expect(new URL(anchor!.getAttribute('href')!, 'https://catalogue.gallery/').origin).toBe('https://catalogue.gallery');
 });

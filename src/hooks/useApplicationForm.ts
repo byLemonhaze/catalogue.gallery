@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useEmbedCheck } from './useEmbedCheck';
 import { applicationErrors, normalizeWebsiteUrl, thumbnailError } from '../../shared/submission';
 
@@ -11,7 +11,6 @@ export function useApplicationForm() {
         type: 'artist' as 'artist' | 'gallery' | 'collector'
     });
     const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
-    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
     const [attempted, setAttempted] = useState(false);
     const [imageError, setImageError] = useState<string | null>(null);
@@ -28,14 +27,11 @@ export function useApplicationForm() {
     // Missing details may be clicked to reveal every error, but are never sent.
     const submitDisabled = isSubmitting || (!hasFieldErrors && embedCheck.status !== 'compatible');
 
-    useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
-
     const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0] || null;
         const error = thumbnailError(file);
         setImageError(error);
         setThumbnailFile(error ? null : file);
-        setPreviewUrl(!error && file ? URL.createObjectURL(file) : null);
         if (error) e.target.value = '';
     };
 
@@ -84,7 +80,6 @@ export function useApplicationForm() {
             setFormData({ name: '', subtitle: '', websiteUrl: '', email: '', type: formData.type });
             setAttempted(false);
             setThumbnailFile(null);
-            setPreviewUrl(null);
             setImageError(null);
             if (fileInput.current) fileInput.current.value = '';
 
@@ -101,5 +96,5 @@ export function useApplicationForm() {
         }
     };
 
-    return { formData, setFormData, previewUrl, imageError: imageError || fieldErrors.thumbnail, fieldErrors, fileInput, embedCheck, isSubmitting, status, submitDisabled, handleFileChange, handleSubmit };
+    return { formData, setFormData, thumbnailFile, imageError: imageError || fieldErrors.thumbnail, fieldErrors, fileInput, embedCheck, isSubmitting, status, submitDisabled, handleFileChange, handleSubmit };
 }
