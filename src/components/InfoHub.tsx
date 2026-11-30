@@ -21,6 +21,9 @@ export function InfoHub({ setIsLegalModalOpen }: InfoHubProps) {
                         <p className="text-[#d1d1d1] text-base leading-7 max-w-2xl">
                             An independent publication and directory for digital art. Read the stories, meet the artists, and explore the work through their own websites.
                         </p>
+                        <p className="text-[#d1d1d1] text-base leading-7 max-w-2xl">
+                            A still from a moving artwork can travel long after the link to its maker gets lost. CATALOGUE helps you find your way back to the artist’s site, where you can watch the work play, explore the rest of the series, and see what the artist chose to put beside it.
+                        </p>
                     </section>
 
                     <section className="py-10 md:py-12 space-y-3">
