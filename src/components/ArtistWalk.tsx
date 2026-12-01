@@ -19,7 +19,7 @@ function WalkPlate({ artist, website, progress }: { artist: Artist; website: str
     const picture = profileImage(artist, 1200);
     const hostname = new URL(website).hostname.replace(/^www\./, '');
     return <figure className="walk-plate">
-        <div className="walk-mount">
+        <div className="walk-mount" data-relief="frame">
             <div className="walk-glass">
                 {picture ? <img className="walk-portrait" src={picture} alt="" loading="lazy" decoding="async" />
                     : <span className="walk-placeholder">{artist.name}</span>}
@@ -138,7 +138,7 @@ export function ArtistWalk({ artists, previewEnabled = true }: { artists: Artist
                 </div>
             </li>)}</ol>
         <div className="walk-directory">
-            <SiteLink className="solid-link" to="/artists/">Browse all artists</SiteLink>
+            <SiteLink className="solid-link" data-relief="action" to="/artists/">Browse all artists</SiteLink>
         </div>
         <footer className="walk-afterword">
             <h3>From looking to collecting</h3>

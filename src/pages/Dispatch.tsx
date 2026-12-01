@@ -88,7 +88,7 @@ function Story({ item, lead, count, articles }: { item: DispatchItem; lead: bool
     // A complete first sentence can serve as a standfirst without repeating it below.
     const split = lead && source ? /^(.{65,260}?[.!?][”"’]?)\s+(?=[A-ZÀ-ÖØ-Þ0-9“"])/s.exec(paragraph) : null;
     const rest = split ? paragraph.slice(split[0].length) : paragraph;
-    const plate = source && <figure className="reader-figure"><img src={source} loading={lead ? 'eager' : 'lazy'} alt={image?.thumbnailAlt || image?.title || item.headline}/>{image?.thumbnailCredit && <figcaption>{image.thumbnailCredit}</figcaption>}</figure>;
+    const plate = source && <figure className="reader-figure"><img data-relief="print" src={source} loading={lead ? 'eager' : 'lazy'} alt={image?.thumbnailAlt || image?.title || item.headline}/>{image?.thumbnailCredit && <figcaption>{image.thumbnailCredit}</figcaption>}</figure>;
     return <section id={'story-' + item.number} className={'reader-story ' + (lead ? 'reader-lead ' : '') + (source ? 'illustrated' : 'text-only')}>
         <div className="reader-intro"><span className="reader-folio">{String(item.number).padStart(2, '0')}{lead && <em> / {String(count).padStart(2, '0')}</em>}</span>
             <h2>{headline(item.headline)}</h2>{split && <p className="reader-deck">{split[1]}</p>}</div>

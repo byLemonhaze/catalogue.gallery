@@ -44,8 +44,7 @@ export function HomeExperience({ artists, previewEnabled = true, discovery, load
         {loading ? <div className="windows-empty" role="status">Opening the directory…<span>Artist worlds will appear here.</span></div> : artists.length ? <WindowsCarousel artists={artists.filter(artist => artist.type !== 'collector')} discoveryReady={discovery?.ready} memory={discovery?.memory} onRemember={discovery?.remember}/> : <div className="windows-empty"><p>{artistsError || 'The directory is currently unavailable.'}</p><button onClick={() => window.location.reload()}>Try again</button></div>}
       </div>
       <aside className="context-rail" aria-label="Dispatch">
-        <div className="dispatch-and-scroll">
-          <DispatchSection/>
+        <DispatchSection>
           <a className="walk-scroll-cue" href={missionHref} data-reduced={reduced} onClick={event => {
               if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               const mission = document.getElementById('our-mission');
@@ -54,7 +53,7 @@ export function HomeExperience({ artists, previewEnabled = true, discovery, load
               mission.focus({ preventScroll: true });
               mission.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
           }}>Scroll to explore<span className="walk-scroll-track" aria-hidden="true" /></a>
-        </div>
+        </DispatchSection>
       </aside>
     </section>
     <section className="home-mission" id="our-mission" aria-labelledby="mission-heading" tabIndex={-1}>
@@ -65,7 +64,7 @@ export function HomeExperience({ artists, previewEnabled = true, discovery, load
     </section>
     <ArtistWalk artists={artists} previewEnabled={previewEnabled} />
     <section className="windows-editorial" aria-labelledby="recent-title"><div className="section-heading"><div><span className="eyebrow">Stories</span><h2 id="recent-title">Digital art, in context.</h2><p className="section-description">Follow a work back to its influences, its tools, and the people who made it.</p></div><Link className="text-link" to="/stories/">All stories</Link></div>{articlesLoading && !stories.length ? <p role="status">Loading stories…</p> : <HomeReadingList stories={stories}/>}</section>
-    <section className="join-catalogue"><span className="eyebrow">Apply + About</span><h2>Your practice. Your perspective. Your place here.</h2><p>Have an artist website or a gallery programme to share? Send it our way. Every application is reviewed before it joins the directory.</p><Link className="solid-link" to="/submit/">Apply now</Link></section>
+    <section className="join-catalogue"><span className="eyebrow">Apply + About</span><h2>Your practice. Your perspective. Your place here.</h2><p>Have an artist website or a gallery programme to share? Send it our way. Every application is reviewed before it joins the directory.</p><Link className="solid-link" data-relief="action" to="/submit/">Apply now</Link></section>
     <footer className="windows-footer"><Link to="/">CATALOGUE.gallery</Link><nav aria-label="Footer"><Link to="/about/">About</Link><Link to="/artists/">Directory</Link><Link to="/stories/">Stories</Link><a href="https://x.com/CatalogueART" target="_blank" rel="noreferrer">@CatalogueART</a><button onClick={() => setIsLegalModalOpen(true)}>Policy</button></nav></footer>
   </main>;
 }

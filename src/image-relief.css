@@ -1,0 +1,47 @@
+/* Full-bleed thumbnails have a cut edge. For contained or transparent art,
+   follow the painted pixels so the letterbox never acquires a frame. */
+.public-site [data-relief="mount"] {
+    position: relative;
+    box-shadow: 0 1px 0 #424046, 0 3px 3px -1px #000c, 1px 9px 13px -6px #000b;
+}
+.public-site [data-relief="mount"]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 1px 1px 0 #ffffff54, inset -1px -1px 0 #0a090d70;
+}
+.public-site [data-relief="print"], .world-window:not([data-warp-ready]) img {
+    filter: drop-shadow(-.7px -.8px 0 #ffffff6b) drop-shadow(.6px 1.3px 0 #423e46)
+        drop-shadow(1px 4px 3px #0009);
+}
+.public-site .story-spread .story-plate { overflow: visible; background: transparent; }
+.public-site .register-plate { overflow: visible; }
+.profile-surface[data-relief="mount"]::after { z-index: 1; }
+
+/* The pale action face sits on a graphite edge. Depressing it shortens that
+   edge without moving the link's hit area or its keyboard focus outline. */
+.public-site {
+    --relief-raised-edge: inset 1px 1px 0 #fff, inset -1px -1px 0 #aeabb2,
+        0 2px 0 #86818b, 0 3px 0 #49464f, 0 6px 7px -2px #000a;
+    --relief-pressed-edge: inset 0 1px 2px #3d364846, inset 0 -1px 0 #fff9, 0 1px 0 #716e77;
+}
+.public-site [data-relief="action"] { position: relative; }
+.public-site [data-relief="action"]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow: var(--relief-raised-edge);
+}
+.public-site [data-relief="action"]:active::before {
+    box-shadow: var(--relief-pressed-edge);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .public-site [data-relief] { transition: transform 200ms cubic-bezier(.22,.68,.25,1); }
+    .public-site [data-relief][data-raised] {
+        transform: perspective(950px) translateY(-2px) rotateX(var(--relief-x, 0deg)) rotateY(var(--relief-y, 0deg));
+    }
+}

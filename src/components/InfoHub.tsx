@@ -55,7 +55,7 @@ export function InfoHub({ setIsLegalModalOpen }: InfoHubProps) {
                         <div className="flex flex-col sm:flex-row gap-3">
                             <Link
                                 to="/submit"
-                                className="solid-link"
+                                className="solid-link" data-relief="action"
                             >
                                 Apply to Catalogue
                             </Link>
