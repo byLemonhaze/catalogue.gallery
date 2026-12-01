@@ -3,6 +3,8 @@ import { captionPath, outlinePoints } from './captionMotion';
 import { clampWarpVelocity } from './carouselFeel';
 /** One GPU surface for the carousel. DOM images remain the accessible/CORS fallback. */
 export type WarpMotion = { velocity: number; reduced: boolean };
+const steps = 32;
+const shadowPadding = 22;
 const vertex = `
 precision mediump float;
 attribute vec2 aPosition;
@@ -14,20 +16,28 @@ uniform float uHover;
 uniform float uTime;
 varying vec2 vUv;
 varying float vLight;
+varying vec2 vLamp;
 void main(){
- vUv=aPosition;
- vec2 p=aPosition-.5;
+ // The extra ring of vertices carries the shadow. Interior vertices and the
+ // DOM hit outline still use exactly the same deformation and sampling grid.
+ vec2 face=clamp(aPosition,vec2(0.),vec2(1.));
+ vec2 margin=(aPosition-face)*${(steps * shadowPadding).toFixed(1)};
+ vUv=face+margin/max(uRect.zw,vec2(1.));
+ vec2 p=face-.5;
  float speed=clamp(uVelocity,-1.0,1.0);
- float bow=sin(aPosition.y*3.14159265);
- float wave=sin(aPosition.x*3.14159265);
- vec2 delta=aPosition-uPointer;
+ float bow=sin(face.y*3.14159265);
+ float wave=sin(face.x*3.14159265);
+ vec2 delta=face-uPointer;
  float pool=exp(-dot(delta,delta)*12.0)*uHover;
  // The mesh itself bends: both the perimeter and the image pixels move.
  p.x+=bow*speed*.17;
- p.y+=wave*speed*.095+(aPosition.y-.5)*abs(speed)*.12;
+ p.y+=wave*speed*.095+(face.y-.5)*abs(speed)*.12;
  p+=delta*pool*.085*sin(length(delta)*14.0-uTime*2.4);
  p+=(clamp(uPointer,vec2(0.),vec2(1.))-.5)*uHover*.018;
- vec2 pixel=uRect.xy+(p+.5)*uRect.zw;
+ vec2 outside=max(abs(uPointer-.5)-.5,vec2(0.));
+ float nearFace=(1.-smoothstep(0.,.22,length(outside)))*uHover;
+ vLamp=mix(vec2(-.62,-.85),clamp((uPointer-.5)*2.,vec2(-1.),vec2(1.)),nearFace*.82);
+ vec2 pixel=uRect.xy+(p+.5)*uRect.zw+margin;
  gl_Position=vec4(pixel/uViewport*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
  vLight=pool*.07+bow*speed*.035;
 }`;
@@ -38,9 +48,24 @@ uniform vec2 uCover;
 uniform float uVelocity;
 uniform float uOpacity;
 uniform float uFrame;
+uniform vec4 uRect;
 varying vec2 vUv;
 varying float vLight;
+varying vec2 vLamp;
+float distanceOutside(vec2 p, vec2 size){
+ return length(max(max(-p,p-size),vec2(0.)));
+}
 void main(){
+ vec2 size=uRect.zw;
+ vec2 pixel=vUv*size;
+ vec2 farEdge=size-pixel;
+ if(min(min(pixel.x,pixel.y),min(farEdge.x,farEdge.y))<0.){
+   vec2 shadowOffset=vec2(0.,2.)-vLamp*4.;
+   float contact=exp2(-.85*distanceOutside(pixel-shadowOffset*.28,size));
+   float soft=exp2(-.24*distanceOutside(pixel-shadowOffset,size));
+   gl_FragColor=vec4(.01,.008,.016,(.37*contact+.37*soft)*uOpacity);
+   return;
+ }
  vec2 uv=(vUv-.5)*uCover+.5;
  float edge=pow(abs(vUv.x-.5)*2.,4.);
  vec2 split=vec2(clamp(uVelocity,-1.0,1.0)*.004*edge,0.);
@@ -50,6 +75,10 @@ void main(){
  c.rgb+=vLight;
  float border=step(min(min(vUv.x,1.-vUv.x),min(vUv.y,1.-vUv.y)),.012)*uFrame;
  c.rgb=mix(c.rgb,vec3(.04),border);
+ vec2 rim=(1.-smoothstep(vec2(0.),vec2(1.65),pixel))-(1.-smoothstep(vec2(0.),vec2(1.65),farEdge));
+ float bevel=clamp(dot(-vLamp,rim),-1.,1.);
+ c.rgb=mix(c.rgb,vec3(.97,.96,1.),max(bevel,0.)*.43);
+ c.rgb*=1.+min(bevel,0.)*.55;
  gl_FragColor=vec4(c.rgb,c.a*uOpacity);
 }`;
 export function createWindowWarp(canvas: HTMLCanvasElement, stage: HTMLElement, motion: WarpMotion, selector = '.world-window') {
@@ -75,8 +104,8 @@ export function createWindowWarp(canvas: HTMLCanvasElement, stage: HTMLElement, 
         shaders.forEach(shader => gl.deleteShader(shader)); gl.deleteProgram(program); return null;
     }
     canvas.dataset.renderer = 'webgl';
-    const mesh: number[] = [], steps = 32;
-    for (let y = 0; y < steps; y++) for (let x = 0; x < steps; x++) {
+    const mesh: number[] = [];
+    for (let y = -1; y <= steps; y++) for (let x = -1; x <= steps; x++) {
         for (const [dx, dy] of [[0,0],[1,0],[0,1],[0,1],[1,0],[1,1]]) mesh.push((x+dx)/steps,(y+dy)/steps);
     }
     const buffer = gl.createBuffer();
@@ -89,7 +118,7 @@ export function createWindowWarp(canvas: HTMLCanvasElement, stage: HTMLElement, 
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     const textures = new Map<string, { texture: WebGLTexture | null; width: number; height: number; touched: number }>();
     let pointer = { x: 0, y: 0 }, pointerInside = false, hover = 0, raf = 0, disposed = false, visible = true;
-    const onPointer = (event: PointerEvent) => { pointer = {x:event.clientX,y:event.clientY}; pointerInside = true; };
+    const onPointer = (event: PointerEvent) => { pointer = {x:event.clientX,y:event.clientY}; pointerInside = event.pointerType !== 'touch'; };
     const onLeave = () => { pointerInside = false; };
     const resetHover = () => { pointerInside = false; hover = 0; };
     const onVisibility = () => { if (document.hidden) resetHover(); };

@@ -32,7 +32,7 @@ function StoryImage({ story, width, priority = false, sizes = '(max-width: 720px
         ? [360, 640, 960, 1440].map(w => previewImage(story.thumbnailUrl, w) + ' ' + w + 'w').join(', ')
         : undefined;
     const dimensions = /-(\d+)x(\d+)\.[a-z]+(?:[?#]|$)/i.exec(story.thumbnailUrl);
-    return <img width={dimensions ? Number(dimensions[1]) : undefined} height={dimensions ? Number(dimensions[2]) : undefined} src={url} srcSet={srcSet} sizes={sizes} alt="" loading={priority ? 'eager' : 'lazy'} decoding="async" />;
+    return <img data-relief="print" width={dimensions ? Number(dimensions[1]) : undefined} height={dimensions ? Number(dimensions[2]) : undefined} src={url} srcSet={srcSet} sizes={sizes} alt="" loading={priority ? 'eager' : 'lazy'} decoding="async" />;
 }
 
 const emptyParams = new URLSearchParams();

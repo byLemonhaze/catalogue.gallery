@@ -12,7 +12,7 @@
     .windows-opening .discovery-panel { grid-area: carousel; }
     .windows-opening .context-rail { grid-area: dispatch; padding: 20px 0 30px var(--rail-inset); }
 }
-.dispatch-and-scroll { min-width: 0; display: flex; flex: 1; flex-direction: column; }
+.dispatch-links { display: flex; flex-direction: column; align-items: flex-end; }
 .walk-scroll-cue {
     align-self: flex-end; display: inline-flex; align-items: center; gap: 12px;
     margin-top: clamp(6px, 1.3svh, 16px); min-height: 44px;
@@ -25,6 +25,57 @@
     .walk-scroll-cue[data-reduced="false"] .walk-scroll-track::after { animation: walk-scroll-hint 1.8s ease-in-out .6s 2; }
 }
 @keyframes walk-scroll-hint { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-9px); } }
+
+/* Shallow landscape windows leave too little space for the intro and Dispatch
+   to share a rail. Give the daily edition its own row below the artwork. */
+@media (min-width: 761px) and (min-aspect-ratio: 3/2) and (max-height: 760px) {
+    .windows-home .windows-opening {
+        grid-template-areas: 'carousel intro' 'dispatch dispatch';
+        grid-template-columns: minmax(0, 1.9fr) minmax(15rem, 1fr);
+        grid-template-rows: auto auto;
+        min-height: 0;
+    }
+    .windows-opening .catalogue-intro {
+        align-content: center;
+        padding-block: 24px;
+    }
+    .windows-opening .windows-stage { height: clamp(180px, calc(100svh - 250px), 460px); }
+    .windows-opening .context-rail { padding: 0; border-inline-start: 0; }
+    .context-rail .dispatch {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--rail-inset);
+        padding-block: 14px;
+    }
+    .context-rail .dispatch-counterpoint {
+        display: grid;
+        grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+        grid-template-areas: 'mast headline' 'date headline' 'foot headline';
+        column-gap: clamp(18px, 3vw, 44px);
+        align-content: center;
+        padding: 0;
+        border: 0;
+    }
+    .dispatch-counterpoint .signal-mast { grid-area: mast; justify-content: space-between; gap: 12px; }
+    .dispatch-counterpoint .signal-mast h2 {
+        position: static;
+        writing-mode: horizontal-tb;
+        transform: none;
+    }
+    .dispatch-counterpoint .signal-top { grid-area: date; display: grid; gap: 0; margin-top: 4px; }
+    .dispatch-counterpoint .signal-foot { grid-area: foot; min-height: 32px; margin-top: 6px; padding-block: 4px; }
+    .dispatch-counterpoint :is(.signal-counter-stage, .signal-index) { grid-area: headline; align-self: center; margin: 0; }
+    .dispatch-counterpoint .signal-counter-stage {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: clamp(10px, 1.5vw, 22px);
+        min-height: 0;
+    }
+    .dispatch-counterpoint .signal-counter { align-self: baseline; margin: 0; font-size: 2.25rem; }
+    .dispatch-counterpoint .signal-counter-copy { align-self: baseline; padding: 0; font-size: clamp(1.375rem, 2.1vw, 1.875rem); }
+    .context-rail .dispatch-links { padding-inline-start: var(--rail-inset); border-inline-start: 1px solid var(--line); }
+    .dispatch-links :is(.dispatch-all-editions, .walk-scroll-cue) { display: inline-flex; align-items: center; margin: 0; min-height: 44px; }
+}
 .home-mission { padding: clamp(28px, 3.5vw, 54px) 5vw 0; }
 .home-mission-inner {
     display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
@@ -55,32 +106,41 @@
    stay in normal document flow, including for keyboard and touch navigation. */
 .walk-stops li[data-pin="true"] .walk-spread { position: sticky; top: var(--walk-inset); }
 .walk-stops li[data-pin="true"]::after { content: ''; display: block; height: clamp(260px, 68svh, 680px); }
-.walk-stops li[data-pin="true"] .walk-mount::after {
-    content: ''; position: absolute; left: 5px; right: 5px; bottom: 1px; height: 1px;
-    background: #cec2de; opacity: .8; pointer-events: none;
-    transform: scaleX(var(--walk-dwell, 0)); transform-origin: left;
-}
 .walk-plate { margin: 0; min-width: 0; }
+/* A narrow graphite rail surrounds a recessed channel. The artwork and
+   the live website share a single raised face inside it. */
 .walk-mount {
+    --walk-rail: clamp(2px, .3vw, 4px);
+    --walk-gap: clamp(5px, .62vw, 9px);
     position: relative;
     isolation: isolate;
-    padding: clamp(4px, .45vw, 7px);
-    border: 1px solid #595961;
-    border-bottom-color: #252529;
-    border-radius: 5px;
-    background: linear-gradient(157deg, #55555e 0, #35353d 21%, #232329 58%, #424249 100%);
-    box-shadow: inset 0 1px 0 #ffffff2e, inset -1px -1px 1px #0009, 0 2px 0 #27272d, 0 4px 0 #121214, 0 9px 13px -8px #000, 0 24px 43px -18px #000b;
+    padding: calc(var(--walk-rail) + var(--walk-gap));
+    border: 1px solid;
+    border-color: #65615f #313032 #171619 #514d4c;
+    background: #101012;
+    box-shadow: inset 1px 3px 5px #000b, 0 2px 0 #262427,
+        1px 5px 6px -3px #000d, 3px 17px 22px -12px #000b;
+}
+.walk-mount::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    border: var(--walk-rail) solid;
+    border-color: #434143 #29282b #252427 #393739;
+}
+.walk-mount::after {
+    content: ''; position: absolute; pointer-events: none;
+    top: -1px; left: 0; right: 0; height: calc(1px + var(--walk-rail));
+    background: radial-gradient(ellipse 29% 100% at var(--walk-light, calc(22% + 35% * var(--walk-dwell, 0))) 0%, #f3eadd75, transparent);
 }
 .walk-glass {
     position: relative;
     overflow: hidden;
     height: clamp(285px, min(39vw, 63svh), 690px);
     background: #1a1a1d;
-    border-radius: 2px;
+    box-shadow: 0 0 0 1px #070708, 1px 2px 0 #363336, 1px 4px 4px #000b;
 }
 .walk-glass::after {
     content: ''; position: absolute; inset: 0; pointer-events: none;
-    box-shadow: inset 0 0 0 1px #0006, inset 0 2px 5px #0004;
+    box-shadow: inset 1px 1px 0 #fff5, inset -1px -1px 0 #08070a6b;
 }
 .walk-portrait, .walk-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .walk-placeholder { display: grid; height: 100%; place-items: center; font: italic 2.5rem var(--catalogue-display); }
@@ -130,9 +190,6 @@
         opacity: 1;
         mask-image: radial-gradient(ellipse calc(.01% + 59% * var(--walk-aperture)) calc(.01% + 210% * var(--walk-aperture)) at 49% 35%, transparent 95%, black 100%);
     }
-}
-@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
-    .artist-walk[data-reduced="false"] .walk-mount { transform: perspective(1400px) rotateY(calc(-2deg + 2deg * var(--walk-peel))) rotateX(calc(1.5deg - 1.5deg * var(--walk-peel))); transition: transform 600ms ease-out; }
 }
 @media (max-width: 760px) {
     .windows-opening .catalogue-intro { padding-top: 24px; }

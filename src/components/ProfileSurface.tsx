@@ -80,5 +80,5 @@ export function ProfileSurface({ src, name, framed, to, state, website, returnin
     },[canPreview]);
     const picture=<>{src ? <img src={src} alt={name} draggable="false"/> : <span>{name}</span>}
         {canPreview && mounted && <WorldPreview key={`${website}|${src}`} website={website!} name={name} src={src!} reduced={reduced}/>}</>;
-    return <div className="profile-art">{to ? <Link className="profile-surface" data-framed={framed} to={to} state={state} aria-label={`Enter ${name}’s world`}>{picture}</Link> : <div className="profile-surface" data-framed={framed}>{picture}</div>}</div>;
+    return <div className="profile-art">{to ? <Link className="profile-surface" data-relief={src ? 'mount' : undefined} data-framed={framed} to={to} state={state} aria-label={`Enter ${name}’s world`}>{picture}</Link> : <div className="profile-surface" data-relief={src ? 'mount' : undefined} data-framed={framed}>{picture}</div>}</div>;
 }

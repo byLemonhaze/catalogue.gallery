@@ -3,6 +3,7 @@ const vertex = `attribute vec2 aPosition; varying vec2 vUv;
 void main(){vUv=aPosition*.5+.5;gl_Position=vec4(aPosition.x,-aPosition.y,0.,1.);}`;
 const vortexFragment = `precision mediump float;
 varying vec2 vUv; uniform sampler2D uImage; uniform vec2 uCover; uniform float uProgress;
+uniform vec2 uSurfaceSize;
 void main(){
  vec2 p=vUv-.5; float r=length(p); float a=atan(p.y,p.x);
  float t=uProgress; float energy=sin(t*3.14159265);
@@ -19,7 +20,22 @@ void main(){
  colour.rgb+=rim*.13*max(0.,sin(a*3.+t*7.));
  float alpha=smoothstep(edge-.006,edge+.009,r);
  alpha=mix(1.,alpha,smoothstep(0.,.045,t));
- gl_FragColor=vec4(colour.rgb,alpha);
+ // Measure across the irregular lip in CSS pixels, even on a portrait plate.
+ vec2 radial=vec2(cos(a),sin(a));
+ float slope=energy*(.14*cos(a*5.-t*9.)+.154*cos(a*11.+r*16.-t*5.));
+ float span=min(uSurfaceSize.x,uSurfaceSize.y);
+ vec2 gradient=(radial*(1.-energy*.224*cos(a*11.+r*16.-t*5.))
+                -vec2(-radial.y,radial.x)*slope/max(max(r,edge),.01))*(span/uSurfaceSize);
+ float across=(r-edge)*span/max(length(gradient),.001);
+ float lit=clamp(dot(normalize(gradient),vec2(.6,.8)),-1.,1.);
+ float lip=(1.-smoothstep(0.,2.6,abs(across)))*energy;
+ colour.rgb=mix(colour.rgb,vec3(.98,.97,1.),lip*(.14+.58*max(0.,lit)));
+ colour.rgb*=1.-lip*.46*max(0.,-lit);
+ // Shadow falls inside the opening, on the site underneath the lifted paper.
+ float reach=mix(3.,13.,.5-.5*lit);
+ float shadow=(1.-alpha)*energy*.46*(1.-smoothstep(0.,reach,max(0.,-across)));
+ float coverage=alpha+shadow;
+ gl_FragColor=vec4(colour.rgb*alpha/max(coverage,.0001),coverage);
 }`;
 // Inverse-map the photograph onto two gathering sheets. Distance from the pickup
 // point delays the hem; the pleats narrow as each sheet runs out of frame.
@@ -93,6 +109,7 @@ function createReveal(canvas: HTMLCanvasElement, src: string, fragment: string, 
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     const cover=gl.getUniformLocation(program,'uCover'),progress=gl.getUniformLocation(program,'uProgress');
+    const surfaceSize=gl.getUniformLocation(program,'uSurfaceSize');
     let disposed=false,ready=false,raf=0,value=0,target=0,start=0,from=0, announced=false;
     let followingScroll = false, lastPaint = 0;
     const image=new Image();image.crossOrigin='anonymous';
@@ -107,11 +124,12 @@ function createReveal(canvas: HTMLCanvasElement, src: string, fragment: string, 
             if (Math.abs(target - value) < .0005) value = target;
             lastPaint = time;
         } else if(start){const fraction=Math.min(1,(time-start)/(target ? 1500 : 850));const eased=fraction*fraction*(3-2*fraction);value=from+(target-from)*eased;if(fraction===1)start=0;}
-        const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.5);
+        const rect={width:Math.max(1,canvas.clientWidth),height:Math.max(1,canvas.clientHeight)},dpr=Math.min(devicePixelRatio||1,1.5);
         const width = Math.max(1, Math.round(rect.width * dpr)), height = Math.max(1, Math.round(rect.height * dpr));
         if (canvas.width !== width) canvas.width = width;
         if (canvas.height !== height) canvas.height = height;
         gl!.viewport(0,0,canvas.width,canvas.height);
+        gl!.uniform2f(surfaceSize,rect.width,rect.height);
         const ratio=(rect.width/rect.height)/(image.width/image.height);
         gl!.uniform2f(cover,Math.min(1,ratio),Math.min(1,1/ratio));gl!.uniform1f(progress,value);gl!.drawArrays(gl!.TRIANGLES,0,6);
         canvas.dataset.ready='true';

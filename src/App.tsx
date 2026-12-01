@@ -1,4 +1,6 @@
 import { useDiscovery } from './hooks/useDiscovery';
+import { useImageRelief } from './hooks/useImageRelief';
+import './image-relief.css';
 import { useProfileReturn } from './hooks/useProfileReturn';
 import { Seo } from './components/Seo';
 import { staticPages, canonicalPath, missingMeta } from './lib/seo';
@@ -36,6 +38,7 @@ const ArtistFrame = lazy(() => recoverImport(loadArtistFrame));
 const SubmitArtist = lazy(() => recoverImport(() => import('./pages/SubmitArtist').then(m => ({ default: m.SubmitArtist }))));
 
 export const AppContent = () => {
+  const imageRelief = useImageRelief();
   const location = useLocation();
   const returningToProfile = useProfileReturn(location.pathname);
   const backgroundLocation = (location.state as { backgroundLocation?: Location } | null)?.backgroundLocation;
@@ -78,7 +81,7 @@ export const AppContent = () => {
   );
 
   return (
-    <div className={`min-h-screen font-display ${isWorld ? 'bg-black text-white' : 'public-site'}`}>
+    <div ref={imageRelief} className={`min-h-screen font-display ${isWorld ? 'bg-black text-white' : 'public-site'}`}>
       {staticMeta && <Seo meta={staticMeta} />}
       <Navigation
         onSearchOpen={() => {setSearch('');setIsSearchOpen(true);}}
