@@ -15,4 +15,4 @@ export function readProfileBootstrap(id: string, route: string) {
 }
 // Header restrictions reported in the performance audit; keep this override small and reviewable.
 // Public directory data is not modified by this local fallback.
-export const externalOnlyProfiles = new Set(['burst', 'far', 'nullish']);
+export const externalOnlyProfiles = new Set(['burst', 'far', 'federico-galavis', 'nullish']);
