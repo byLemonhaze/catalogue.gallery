@@ -100,6 +100,9 @@
 }
 .join-directory .join-intro h1 { font-style: normal; font-size: clamp(62px, 7.7vw, 112px); line-height: .99; max-width: 8ch; }
 .join-directory .join-intro h1 em { font-weight: 400; }
+.join-directory .join-confirmation { grid-column: 1 / -1; min-width: 0; }
+.join-directory .join-confirmation h1 { max-width: none; font-size: clamp(48px, 7.7vw, 112px); scroll-margin-top: 90px; }
+.join-confirmation .join-description strong { font-weight: 600; overflow-wrap: anywhere; }
 .join-directory .join-description { margin: 28px 0; max-width: 36ch; color: var(--ink); font-size: clamp(19px, 1.7vw, 24px); line-height: 1.44; }
 .join-directory .join-requirements { max-width: 40ch; border-block: 1px solid var(--line); }
 .join-directory .join-requirements summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; color: var(--reading-link); font-weight: 500; }

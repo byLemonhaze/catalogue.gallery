@@ -1,11 +1,25 @@
+import { useEffect, useRef } from 'react';
 import { ApplicationThumbnailField } from '../components/ApplicationThumbnailField';
 import { ApplicationWebsiteField } from '../components/ApplicationWebsiteField';
+import { SiteLink } from '../components/SiteLink';
 import { useApplicationForm } from '../hooks/useApplicationForm';
 import '../edition-reader.css';
 
 export function SubmitArtist() {
     const { formData, setFormData, thumbnailFile, imageError, fieldErrors, fileInput, embedCheck, isSubmitting, status, submitDisabled, handleFileChange, handleSubmit } = useApplicationForm();
     const isArtist = formData.type === 'artist';
+    const confirmationHeading = useRef<HTMLHeadingElement>(null);
+    useEffect(() => {
+        if (status?.type === 'success') confirmationHeading.current?.focus();
+    }, [status]);
+
+    if (status?.type === 'success') return <main id="main-content" className="join-directory">
+        <div className="join-intro join-confirmation">
+            <h1 ref={confirmationHeading} tabIndex={-1} aria-describedby="review-next-step">Application <em>received.</em></h1>
+            <p id="review-next-step" className="join-description">Thank you for applying. Our editors will review your website and email their decision to <strong>{status.email}</strong>.</p>
+            <SiteLink className="solid-link" data-relief="action" to="/artists/">Browse the directory</SiteLink>
+        </div>
+    </main>;
 
     return <main id="main-content" className="join-directory">
         <div className="join-intro">
@@ -50,7 +64,7 @@ export function SubmitArtist() {
                 </div>
                 <ApplicationThumbnailField name={formData.name} subtitle={formData.subtitle} type={formData.type} thumbnailFile={thumbnailFile} error={imageError} fileInput={fileInput} onChange={handleFileChange} />
             </fieldset>
-            {status && <p role="alert" className={status.type === 'error' ? 'join-error' : 'join-note'}>{status.message}</p>}
+            {status && <p role="alert" className="join-error">{status.message}</p>}
             <button className="join-send" type="submit" disabled={submitDisabled}>{isSubmitting ? 'Sending…' : 'Submit Application'} <span aria-hidden="true">↗</span></button>
         </form>
     </main>;

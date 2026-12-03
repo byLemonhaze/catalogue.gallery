@@ -1,14 +1,15 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HelmetProvider } from 'react-helmet-async';
+import { MemoryRouter } from 'react-router-dom';
 import { SubmitArtist } from '../pages/SubmitArtist';
 
 const result = (status = 'compatible') => ({ ok: true, json: async () => ({ status, message: `Website ${status}` }) });
 const tick = async () => { await act(async () => { await vi.advanceTimersByTimeAsync(650); }); };
 const change = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const button = () => screen.getByRole('button', { name: 'Submit Application' });
-function fill() {
-    change('Artist Name', 'Artist'); change('Subtitle', 'Digital Artist'); change('Contact Email', 'artist@example.com');
+function fill(nameLabel = 'Artist Name') {
+    change(nameLabel, 'Applicant'); change('Subtitle', 'Digital Artist'); change('Contact Email', 'artist@example.com');
     change('Website URL', 'https://artist.com');
     fireEvent.change(screen.getByLabelText('Thumbnail / Profile Image'), { target: { files: [new File(['image'], 'portrait.png', { type: 'image/png' })] } });
 }
@@ -17,7 +18,7 @@ beforeEach(() => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(result()));
     URL.createObjectURL = vi.fn().mockReturnValue('blob:preview');
     URL.revokeObjectURL = vi.fn();
-    render(<HelmetProvider><SubmitArtist /></HelmetProvider>);
+    render(<HelmetProvider><MemoryRouter initialEntries={['/submit/']}><SubmitArtist /></MemoryRouter></HelmetProvider>);
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
@@ -81,15 +82,28 @@ describe('application form', () => {
         expect(fetch).toHaveBeenCalledTimes(1); expect(button()).toBeDisabled();
         expect(screen.getByRole('status')).toHaveTextContent('couldn’t check');
     });
-    it('submits a complete form and resets its image and fields', async () => {
-        fill(); await tick();
+    it.each(['Artist', 'Gallery'])('replaces an accepted %s application with a focused confirmation', async type => {
+        fireEvent.click(screen.getByRole('button', { name: type }));
+        fill(type + ' Name'); await tick();
         vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => ({ success: true }) } as Response);
         await act(async () => fireEvent.submit(button().closest('form')!));
         expect(fetch).toHaveBeenLastCalledWith('/api/submit', expect.objectContaining({ method: 'POST', body: expect.any(FormData) }));
-        expect(screen.getByText('Application received. We will be in touch shortly.')).toBeInTheDocument();
-        expect(screen.getByLabelText('Artist Name')).toHaveValue('');
-        expect(screen.getByLabelText('Thumbnail / Profile Image')).toHaveAttribute('aria-invalid', 'false');
+        const heading = screen.getByRole('heading', { level: 1, name: 'Application received.' });
+        expect(heading).toHaveFocus();
+        expect(heading).toHaveAccessibleDescription(/review your website and email their decision to artist@example\.com/);
+        expect(screen.queryByRole('button', { name: 'Submit Application' })).not.toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Browse the directory' })).toHaveAttribute('href', '/artists/');
         expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview');
+    });
+    it.each([false, true])('retains the application for retry when the API does not confirm acceptance (HTTP OK: %s)', async ok => {
+        fill(); await tick();
+        vi.mocked(fetch).mockResolvedValueOnce({ ok, json: async () => ({ error: 'Please try again.' }) } as Response);
+        await act(async () => fireEvent.click(button()));
+        expect(screen.getByRole('alert')).toHaveTextContent('Please try again.');
+        expect(screen.getByLabelText('Artist Name')).toHaveValue('Applicant');
+        expect(screen.getByLabelText<HTMLInputElement>('Thumbnail / Profile Image').files?.[0]?.name).toBe('portrait.png');
+        expect(button()).toBeEnabled();
+        expect(screen.queryByRole('heading', { name: 'Application received.' })).not.toBeInTheDocument();
     });
     it('guards direct form submission before the form is complete', async () => {
         await act(async () => fireEvent.submit(button().closest('form')!));
