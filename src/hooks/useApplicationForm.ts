@@ -2,6 +2,8 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useEmbedCheck } from './useEmbedCheck';
 import { applicationErrors, normalizeWebsiteUrl, thumbnailError } from '../../shared/submission';
 
+type SubmissionStatus = { type: 'success'; email: string } | { type: 'error'; message: string };
+
 export function useApplicationForm() {
     const [formData, setFormData] = useState({
         name: '',
@@ -18,7 +20,7 @@ export function useApplicationForm() {
     const submitting = useRef(false);
     const embedCheck = useEmbedCheck(formData.websiteUrl);
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [status, setStatus] = useState<{ type: 'success' | 'error', message: string } | null>(null);
+    const [status, setStatus] = useState<SubmissionStatus | null>(null);
 
     const validation = applicationErrors(formData, thumbnailFile);
     const hasFieldErrors = Object.keys(validation).length > 0;
@@ -71,12 +73,12 @@ export function useApplicationForm() {
 
             const result = await response.json();
 
-            if (!response.ok) {
-                if (result.embedStatus) embedCheck.recheck();
-                throw new Error(result.error || 'Submission failed');
+            if (!response.ok || result?.success !== true) {
+                if (result?.embedStatus) embedCheck.recheck();
+                throw new Error(result?.error || 'We couldn’t confirm your submission. Please try again.');
             }
 
-            setStatus({ type: 'success', message: 'Application received. We will be in touch shortly.' });
+            setStatus({ type: 'success', email: normalizedEmail });
             setFormData({ name: '', subtitle: '', websiteUrl: '', email: '', type: formData.type });
             setAttempted(false);
             setThumbnailFile(null);
