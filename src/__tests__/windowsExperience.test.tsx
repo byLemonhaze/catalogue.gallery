@@ -68,6 +68,30 @@ it('browses individual directory previews and keeps each name linked in the name
     expect(screen.queryByRole('complementary', {name:'Artwork preview'})).not.toBeInTheDocument();
     expect(screen.getByRole('link', {name:/Test Artist/})).toHaveAttribute('href','/artist/test-artist/');
 });
+it('jumps through the filtered directory and returns to its controls or the home carousel', async () => {
+    const scroll = vi.fn();
+    const originalScroll = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scroll;
+    try {
+        setup('/artists/');
+        const search = await screen.findByRole('searchbox', { name: 'Search directory' });
+        fireEvent.change(search, { target: { value: 'Artist' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Names' }));
+        fireEvent.change(screen.getByRole('combobox', { name: 'Jump to letter' }), { target: { value: 'T' } });
+        expect(screen.getByRole('link', { name: /Test Artist/ })).toHaveFocus();
+        const toTop = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+        fireEvent.click(screen.getByRole('button', { name: 'Back to top' }));
+        expect(toTop).toHaveBeenCalledWith({ top: 0, behavior: 'instant' });
+        expect(screen.getByRole('heading', { name: 'Directory' })).toHaveFocus();
+        expect(search).toHaveValue('Artist');
+        expect(screen.getByRole('button', { name: 'Names' })).toHaveAttribute('aria-pressed', 'true');
+        fireEvent.click(screen.getByRole('link', { name: 'Carousel' }));
+        await waitFor(() => expect(screen.getByRole('region', { name: 'Discover artist worlds' })).toHaveFocus());
+        expect(scroll.mock.contexts).toContain(document.getElementById('artist-carousel'));
+    } finally {
+        HTMLElement.prototype.scrollIntoView = originalScroll;
+    }
+});
 it('exposes search on standalone profile pages', () => {
     setup('/artist/test-artist/');
     fireEvent.click(screen.getByRole('button', { name: 'Search artists and stories' }));

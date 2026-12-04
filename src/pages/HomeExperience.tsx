@@ -1,5 +1,6 @@
 import type { DiscoveryMemory } from '../lib/discoverySession';
-import { useHref } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useHref, useLocation } from 'react-router-dom';
 import { useMotionPreference } from '../hooks/useMotionPreference';
 import { SiteLink as Link } from '../components/SiteLink';
 import { ProfileLink } from '../components/ProfileLink';
@@ -26,6 +27,17 @@ export function HomeExperience({ artists, previewEnabled = true, discovery, load
     const stories = articles.slice(0, 9);
     const openingArtist = artists.find(artist => artist.id === 'refikanadol' && officialWebsite(artist.websiteUrl))
         ?? artists.find(artist => (!artist.type || artist.type === 'artist') && officialWebsite(artist.websiteUrl));
+    const { hash } = useLocation();
+    useEffect(() => {
+        if (hash !== '#artist-carousel') return;
+        const frame = requestAnimationFrame(() => {
+            const panel = document.getElementById('artist-carousel');
+            const target = panel?.querySelector<HTMLElement>('.windows-carousel') ?? panel;
+            target?.focus({ preventScroll: true });
+            panel?.scrollIntoView({ block: 'start' });
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [hash]);
     const missionHref = useHref('#our-mission');
     const [reduced] = useMotionPreference();
     return <main id="main-content" className="windows-home">
@@ -39,7 +51,7 @@ export function HomeExperience({ artists, previewEnabled = true, discovery, load
           {openingArtist && <ProfileLink artist={openingArtist} enterWorld aria-label={'Enter a site: ' + openingArtist.name}>Enter a site</ProfileLink>}
         </nav>
       </header>
-      <div className="discovery-panel">
+      <div className="discovery-panel" id="artist-carousel" role="region" aria-label="Artist discovery" tabIndex={-1}>
         <div className="discovery-heading"><span className="eyebrow">Artist discovery</span><span>{artists.filter(a => !a.type || a.type === 'artist').length} artists / {artists.filter(a => a.type === 'gallery' || a.type === 'collection').length} curated spaces</span></div>
         {loading ? <div className="windows-empty" role="status">Opening the directory…<span>Artist worlds will appear here.</span></div> : artists.length ? <WindowsCarousel artists={artists.filter(artist => artist.type !== 'collector')} discoveryReady={discovery?.ready} memory={discovery?.memory} onRemember={discovery?.remember}/> : <div className="windows-empty"><p>{artistsError || 'The directory is currently unavailable.'}</p><button onClick={() => window.location.reload()}>Try again</button></div>}
       </div>
