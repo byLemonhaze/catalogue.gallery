@@ -23,6 +23,7 @@ export function ArtistList() {
     const [readyImage, setReadyImage] = useState<string | null>(null);
     const [failedImage, setFailedImage] = useState<string | null>(null);
     const [reduced] = useMotionPreference();
+    const heading = useRef<HTMLHeadingElement>(null);
     const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     useEffect(() => () => clearTimeout(hoverTimer.current), []);
     const select = (id: string) => { clearTimeout(hoverTimer.current); setActiveId(id); };
@@ -45,9 +46,22 @@ export function ArtistList() {
     const letters = alphabetical ? [...new Set(filtered.map(artist => initial(artist.name)))] : [];
     const step = (n: number) => select(filtered[(index + n + filtered.length) % filtered.length].id);
 
+    const jumpToLetter = (letter: string) => {
+        const first = filtered.find(artist => initial(artist.name) === letter);
+        if (!first) return;
+        const row = document.getElementById('register-' + first.id);
+        row?.querySelector('a')?.focus({ preventScroll: true });
+        row?.scrollIntoView({ block: 'start' });
+        select(first.id);
+    };
+    const backToTop = () => {
+        heading.current?.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+
     return <main id="main-content" className={'directory-page artist-register' + (reduced ? ' is-reduced' : '')}>
         <header className="register-heading">
-            <div><h1>Directory</h1><p>Artists &amp; galleries</p></div>
+            <div><h1 ref={heading} tabIndex={-1}>Directory</h1><p>Artists &amp; galleries</p></div>
             <SiteLink to="/submit/">Join the directory</SiteLink>
         </header>
         <div className="directory-tools">
@@ -59,7 +73,22 @@ export function ArtistList() {
             <button className="directory-shuffle" onClick={reshuffle}>{order === 'shuffle' ? 'Reshuffle' : 'Shuffle'}</button>
             <div className="filter-tabs" role="group" aria-label="Directory layout">{(['preview','list'] as const).map(value => <button key={value} aria-pressed={layout===value} onClick={() => setLayout(value)}>{value==='preview'?'Artwork':'Names'}</button>)}</div>
         </div>
-        <p className="directory-count" role="status">{loading?'Loading directory…':filtered.length+' '+(filtered.length===1?'profile':'profiles')}</p>
+        <nav className="register-nav" aria-label="Directory navigation">
+            <p className="directory-count" role="status">{loading?'Loading directory…':filtered.length+' '+(filtered.length===1?'profile':'profiles')}</p>
+            {letters.length > 1 && <label className="register-jump">
+                <span>Jump to letter</span>
+                <select aria-label="Jump to letter" value="" onChange={event => jumpToLetter(event.target.value)}>
+                    <option value="" disabled>{order === 'za' ? 'Z–A' : 'A–Z'}</option>
+                    {letters.map(letter => <option key={letter} value={letter}>{letter}</option>)}
+                </select>
+            </label>}
+            <div className="register-return">
+                <SiteLink to="/#artist-carousel"><span aria-hidden="true">← </span>Carousel</SiteLink>
+                <button type="button" onClick={backToTop} aria-label="Back to top">
+                    <span aria-hidden="true">↑ </span><span className="register-back-prefix">Back to </span>top
+                </button>
+            </div>
+        </nav>
         {error && !artists.length ? <div role="alert"><p>{error}</p><button className="text-link" onClick={() => window.location.reload()}>Try again</button></div>
         : !loading && !current ? <div className="empty-results" role="status"><p>No matching profiles. Try a different name or filter.</p><button className="text-link" onClick={() => {setQuery('');setKind('All');}}>Reset search and filters</button></div>
         : current && <div className={'register-layout register-' + layout}>
@@ -80,14 +109,6 @@ export function ArtistList() {
                 <ProfileLink artist={shown} className="text-link">Open profile</ProfileLink>
             </aside>}
             <div className="register-names">
-                {letters.length>1 && <label className="register-jump">Jump to letter
-                    <select aria-label="Jump to letter" value="" onChange={e=>{
-                        const first=filtered.find(artist=>initial(artist.name)===e.target.value);
-                        if(!first)return;
-                        const row=document.getElementById('register-'+first.id);
-                        row?.querySelector('a')?.focus({preventScroll:true});row?.scrollIntoView({block:'center'});select(first.id);
-                    }}><option value="" disabled>A–Z</option>{letters.map(letter=><option key={letter} value={letter}>{letter}</option>)}</select>
-                </label>}
                 <ol>{filtered.map((artist,i)=>{
                     const group=alphabetical&&(i===0||initial(artist.name)!==initial(filtered[i-1].name))?initial(artist.name):null;
                     return <li key={artist.id} id={'register-'+artist.id} data-selected={layout==='preview'&&artist.id===current.id}>

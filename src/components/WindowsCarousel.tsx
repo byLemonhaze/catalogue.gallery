@@ -214,7 +214,7 @@ export function WindowsCarousel({ artists, discoveryReady = true, memory, onReme
     if (!count) return null;
     // Only adjacent previews are mounted; the directory links every published profile.
     const visible = artists.map((artist, index) => ({ artist, index, d: relativePosition(index, position, count) })).filter(item => Math.abs(item.d) < 3.2);
-    return <div className={`windows-carousel${reduced ? ' is-reduced' : ''}`} data-discovery-ready={discoveryReady} aria-busy={!discoveryReady} role="region" aria-roledescription="carousel" aria-label="Discover artist worlds">
+    return <div className={`windows-carousel${reduced ? ' is-reduced' : ''}`} data-discovery-ready={discoveryReady} aria-busy={!discoveryReady} tabIndex={-1} role="region" aria-roledescription="carousel" aria-label="Discover artist worlds">
     <div ref={stage} className="windows-stage" onPointerDown={event => {
         if (event.isPrimary === false) { release(true); return; }
         if (event.button !== 0 || count < 2) return;

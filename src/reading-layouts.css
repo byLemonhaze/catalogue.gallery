@@ -6,10 +6,17 @@
 .register-heading p {margin:0;color:var(--muted);font:400 clamp(17px,1.7vw,24px)/1.35 var(--catalogue-display)}
 .register-heading a,.register-preview>.text-link {color:var(--catalogue-reading-link);font:500 16px/1.35 var(--catalogue-sans);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;display:inline-flex;align-items:center;min-height:44px}
 .artist-register .directory-tools {margin-block:0;border-top:0}
-.artist-register .directory-count {margin:20px 0 16px;font:400 12px/1.5 var(--catalogue-mono)}
+.artist-register .filter-tabs[aria-label="Directory layout"] {width:max-content;justify-self:end;gap:0;padding:2px;border:1px solid var(--line);border-radius:6px}
+.artist-register .filter-tabs[aria-label="Directory layout"] button {min-width:5em;padding-inline:9px;border:0;border-radius:4px}
+.artist-register .filter-tabs[aria-label="Directory layout"] button[aria-pressed="true"] {background:var(--surface-alt);color:var(--ink)}
+.register-nav {position:sticky;top:0;z-index:5;display:flex;align-items:center;flex-wrap:wrap;gap:0 clamp(10px,2vw,32px);padding-top:env(safe-area-inset-top,0px);margin-bottom:16px;border-bottom:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.register-return {display:flex;align-items:center;gap:clamp(12px,2vw,32px);margin-left:auto}
+.register-return :is(a,button) {display:inline-flex;align-items:center;white-space:pre;min-height:44px;font:500 14px/1.4 var(--catalogue-sans);color:inherit}
+.register-return :is(a,button):is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px}
+.artist-register .directory-count {margin:0;font:400 12px/1.5 var(--catalogue-mono)}
 .register-layout {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.94fr);gap:clamp(30px,5vw,96px);align-items:start}
 .register-layout.register-list {display:block}
-.register-preview {position:sticky;top:clamp(16px,4vh,44px);min-width:0}
+.register-preview {position:sticky;top:calc(61px + env(safe-area-inset-top,0px));min-width:0}
 .register-plate {position:relative;isolation:isolate;display:grid;place-items:center;width:100%;height:clamp(230px,53vh,600px);overflow:hidden}
 .register-plate img {position:absolute;inset:0;width:100%;height:100%;min-height:0;object-fit:contain;animation:register-exposure 160ms ease-out both}
 .register-plate .register-pending {visibility:hidden;pointer-events:none}
@@ -24,9 +31,10 @@
 .register-steps button {width:44px;height:44px;border:1px solid var(--line);font:19px/1 var(--catalogue-sans)}
 .register-steps button:hover {background:var(--surface-alt)}
 .register-names ol {list-style:none;margin:0;padding:0}
-.register-jump {display:flex;align-items:center;justify-content:space-between;color:var(--muted);min-height:38px;border-bottom:1px solid var(--line)}
-.register-jump select {min-height:38px;background:var(--paper);color:var(--ink);padding:0 8px;appearance:auto}
-.register-names li {border-bottom:1px solid var(--line);scroll-margin:72px}
+.register-jump {display:flex;align-items:center;gap:6px;color:var(--muted)}
+.register-jump select {min-height:44px;background:var(--paper);color:var(--ink);padding:0 8px;appearance:auto}
+.register-names li {border-bottom:1px solid var(--line)}
+.register-names li,.register-row {scroll-margin-top:calc(61px + env(safe-area-inset-top,0px))}
 .register-row {display:grid;grid-template-columns:1.2em minmax(0,1fr);gap:clamp(9px,1.5vw,25px);align-items:baseline;border-left:2px solid transparent;padding:clamp(13px,1.3vw,22px) 10px;text-decoration:none}
 .register-letter {color:var(--muted)}
 .public-site .register-row h2 {font:490 clamp(22px,2vw,33px)/1.12 var(--catalogue-sans);letter-spacing:-.018em;overflow-wrap:anywhere}
@@ -70,7 +78,10 @@
   .register-credit {margin-top:12px}
   .register-credit strong {font-size:29px}
   .register-list .register-row>div {display:block}
-  .register-jump select {min-height:44px}
+  .register-jump span,.register-back-prefix {display:none}
+  .register-return button {text-transform:capitalize}
+  .register-nav {column-gap:8px}
+  .register-return {gap:14px}
   .home-reading-list a {gap:14px}
   .story-spread>a,.story-spread.reversed>a {grid-template-columns:1fr;padding:24px 0}
   .story-spread.reversed .story-plate {order:initial}
