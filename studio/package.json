@@ -18,12 +18,12 @@
     },
     "dependencies": {
         "@sanity/image-url": "^2.0.3",
-        "@sanity/vision": "^6.24.0",
+        "@sanity/vision": "^6.27.0",
         "react": "^19.2.0",
         "react-dom": "^19.2.0",
         "react-is": "^19.2.0",
         "sanity": "^6.24.0",
-        "styled-components": "^6.3.8"
+        "styled-components": "^6.7.0"
     },
     "overrides": {
         "@architect/hydrate": {
@@ -41,7 +41,7 @@
         }
     },
     "devDependencies": {
-        "@types/react": "^19.2.5",
+        "@types/react": "^19.3.3",
         "@types/styled-components": "^5.1.26",
         "typescript": "^5.9.3"
     }
