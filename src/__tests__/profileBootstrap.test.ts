@@ -6,6 +6,7 @@ describe('generated profile bootstrap', () => {
         expect(parseProfileBootstrap(valid, 'artist', 'artist')?.websiteUrl).toBe(valid.websiteUrl);
     });
     it('rejects stale route data and unsafe URLs', () => {
+        expect(parseProfileBootstrap({ ...valid, id: 'fvckrender' }, 'fvckrender', 'artist')).toBeNull();
         expect(parseProfileBootstrap(valid, 'other', 'artist')).toBeNull();
         expect(parseProfileBootstrap(valid, 'artist', 'gallery')).toBeNull();
         expect(parseProfileBootstrap({ ...valid, websiteUrl: 'javascript:alert(1)' }, 'artist', 'artist')).toBeNull();

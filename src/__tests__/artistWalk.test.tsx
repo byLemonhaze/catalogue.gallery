@@ -3,8 +3,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ArtistWalk } from '../components/ArtistWalk';
 
-const ids = ['refikanadol', 'robness', 'fvckrender', 'ack'];
-const artists = ids.map(id => ({
+const ids = ['refikanadol', 'robness', 'ack'];
+const artists = [...ids, 'fvckrender'].map(id => ({
     id, name: id, websiteUrl: 'https://' + id + '.example', thumbnail: '/' + id + '.jpg', subtitle: '',
 }));
 
@@ -30,6 +30,13 @@ function setup(reduced = false) {
 }
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
+it('ends the three visits with ACK and the directory even with an old roster', () => {
+    const { container } = setup();
+    expect(Array.from(container.querySelectorAll<HTMLElement>('.walk-stops > li'), li => li.dataset.artist)).toEqual(ids);
+    expect(container.querySelector('.walk-directory a')).toHaveAttribute('href', '/artists/');
+    expect(container.innerHTML).not.toMatch(/fvckrender|catch the light/i);
+});
+
 it('loads before arrival, keeps the same live document through the hold, and lets a fling pass an unloaded stop', async () => {
     const { container, row, move } = setup();
     expect(container.querySelector('iframe')).toBeNull();
@@ -47,15 +54,15 @@ it('loads before arrival, keeps the same live document through the hold, and let
     expect(row('robness').querySelector('iframe')).toBe(nextFrame);
     // Refik is offscreen but closer than the approaching third stop.
     await move(-1200);
-    expect(row('fvckrender').querySelector('iframe')).toBeInTheDocument();
+    expect(row('ack').querySelector('iframe')).toBeInTheDocument();
     expect(row('refikanadol').querySelector('iframe')).toBeNull();
     await move(-1160);
     expect(row('refikanadol').querySelector('iframe')).toBeInTheDocument();
-    await move(-3200);
+    await move(-2120);
     expect(row('ack').querySelector('iframe')).toBeInTheDocument();
     expect(frame).not.toBeInTheDocument();
     expect(container.querySelectorAll('iframe').length).toBeLessThanOrEqual(2);
-    await move(-5500);
+    await move(-4400);
     expect(container.querySelector('iframe')).toBeNull();
 });
 

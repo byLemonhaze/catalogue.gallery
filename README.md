@@ -12,7 +12,7 @@ CATALOGUE is an independent publication and discovery platform for digital art. 
 
 ## The artist walk
 
-Scroll past the carousel for four visits to artist-owned websites. Start with the scale of a Refik Anadol installation, look through ROBNESS’s archive, follow the light across FVCKRENDER’s exhibition photographs, then explore colour in ACK’s collections. Each stop pairs a framed preview with **Enter world** and the artist’s official address. **Browse all artists** follows the fourth stop.
+Scroll past the carousel for three visits to artist-owned websites. Start with the scale of a Refik Anadol installation, look through ROBNESS’s archive, then explore colour in ACK’s collections. Each stop pairs a framed preview with **Enter world** and the artist’s official address. **Browse all artists** follows the third stop.
 
 ![Refik Anadol’s framed website preview with its guide to scale and the two ways to visit](docs/review/2026-11-30/walk-desktop.jpg)
 

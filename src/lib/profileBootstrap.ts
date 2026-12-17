@@ -1,6 +1,7 @@
+import { isListedProfile } from '../../shared/profileVisibility';
 import type { Artist } from '../hooks/useArtists';
 export function parseProfileBootstrap(value: unknown, id: string, route: string): Artist | null {
-    if (!value || typeof value !== 'object') return null;
+    if (!isListedProfile({ id, type: route }) || !value || typeof value !== 'object') return null;
     const profile = value as Record<string, unknown>;
     if (profile.id !== id || profile.type !== route || typeof profile.name !== 'string' || typeof profile.websiteUrl !== 'string') return null;
     try { if (new URL(profile.websiteUrl).protocol !== 'https:') return null; } catch { return null; }

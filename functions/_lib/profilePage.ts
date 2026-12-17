@@ -1,11 +1,14 @@
+import { isListedProfile } from '../../shared/profileVisibility';
 import { publicPageData, renderPublicDocument } from './renderPublic';
 import { profileMeta, profileBootstrapHtml } from '../../src/lib/seo';
 import { profileFilter, profileProjection, queryPublic, validProfile, type PublicProfile } from './publicContent';
 import { pageResponse, missingResponse, unavailableResponse, slashRedirect, type PageEnv } from './seoResponse';
 export async function profilePage(request: Request, env: PageEnv, slug: string, type: 'artist' | 'gallery', world = false) {
+    if (!isListedProfile({ id: slug, type })) return missingResponse(request, env);
     try {
-        const profiles = await queryPublic<PublicProfile[]>(`*[${profileFilter} && coalesce(slug.current, _id) == $slug] ${profileProjection}`, env, { slug });
-        if (!Array.isArray(profiles) || !profiles.every(validProfile)) throw new Error('Invalid public profile');
+        const rows = await queryPublic<PublicProfile[]>(`*[${profileFilter} && coalesce(slug.current, _id) == $slug] ${profileProjection}`, env, { slug });
+        if (!Array.isArray(rows) || !rows.every(validProfile)) throw new Error('Invalid public profile');
+        const profiles = rows.filter(isListedProfile);
         const profile = profiles.find(item => item.type === type);
         if (!profile) {
             if (profiles.length === 1) {

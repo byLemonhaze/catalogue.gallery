@@ -155,3 +155,21 @@ it('opens the branded policy dialog, closes with Escape and restores its opener'
     expect(opener).toHaveFocus();
     expect(document.body.style.overflow).not.toBe('hidden');
 });
+
+it('keeps a retired profile out of directory and global search with stale page data', async () => {
+    const retired = { ...data.artists[0], id: 'fvckrender', name: 'FVCKRENDER', websiteUrl: 'https://fvckrender.xyz/' };
+    const stale = { ...data, artists: [retired, ...data.artists], dispatches: [] };
+    render(<HelmetProvider><PublicPageContext.Provider value={stale}>
+        <MemoryRouter initialEntries={['/artists/']}><AppContent /></MemoryRouter>
+    </PublicPageContext.Provider></HelmetProvider>);
+    const directory = await screen.findByRole('searchbox', { name: 'Search directory' });
+    expect(screen.getByText('2 profiles')).toBeInTheDocument();
+    fireEvent.change(directory, { target: { value: retired.name } });
+    expect(screen.getByText(/No matching profiles/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Search artists and stories' }));
+    const search = screen.getByRole('searchbox', { name: /Search artists, galleries/ });
+    fireEvent.change(search, { target: { value: retired.id } });
+    expect(screen.getByText(/No matches\./)).toBeInTheDocument();
+    fireEvent.change(search, { target: { value: 'Other Artist' } });
+    expect(screen.getByRole('link', { name: /Other Artist/ })).toHaveAttribute('href', '/artist/other-artist/');
+});
