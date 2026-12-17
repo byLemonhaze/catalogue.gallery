@@ -8,9 +8,9 @@ The Windows carousel opens artist profiles. Beside it, three links let a visitor
 
 ![Desktop homepage with the Windows carousel, discovery links and Counterpoint Dispatch](../review/2026-11-30/home-desktop.jpg)
 
-## Walk through four artists’ sites
+## Walk through three artists’ sites
 
-A short caption introduces each visit. Refik Anadol opens the walk, followed by ROBNESS, FVCKRENDER and ACK. As a frame comes into view, its image parts to reveal the artist’s website when the preview is ready. Wide screens alternate the frame and text. A frame that fits can hold its place briefly as the page scrolls. Visitors can scroll on at any time.
+A short caption introduces each visit. Refik Anadol opens the walk, followed by ROBNESS and ACK. As a frame comes into view, its image parts to reveal the artist’s website when the preview is ready. Wide screens alternate the frame and text. A frame that fits can hold its place briefly as the page scrolls. Visitors can scroll on at any time.
 
 ![Refik Anadol’s site opens on the left at the first stop](../review/2026-11-30/walk-desktop.jpg)
 

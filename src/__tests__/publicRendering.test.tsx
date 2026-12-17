@@ -5,6 +5,12 @@ import type { PublicPageData } from '../lib/publicPageData';
 import { publicationDate } from '../lib/publicationDate';
 import { articleMeta, pageSchema } from '../lib/seo';
 const data: PublicPageData = { artists: [{ id: 'test-artist', type: 'artist', name: 'Test Artist', subtitle: 'Digital art', websiteUrl: 'https://artist.example', thumbnail: null }], articles: [{ id: 'test-story', title: 'Test story', excerpt: 'A real story.', content: '## The work\n\nThe complete article body with an [artist link](/artist/test-artist/).', author: 'CATALOGUE', date: 'September 27, 2026', publishedAt: '2026-09-27', type: 'Article', thumbnailUrl: '/logo.png', source: 'sanity' }], editorial: null };
+it.each(['/', '/artists/'])('excludes retired profiles from an old page snapshot on %s', async path => {
+    const retired = { ...data.artists[0], id: 'fvckrender', name: 'FVCKRENDER', websiteUrl: 'https://fvckrender.xyz/' };
+    const html = await renderPublicPage(path, { ...data, artists: [retired, ...data.artists] });
+    expect(html).not.toMatch(/fvckrender/i);
+    expect(html).toContain('href="/artist/test-artist/"');
+});
 it('renders directory links and complete editorial text before JavaScript runs', async () => {
     const directory = await renderPublicPage('/artists/', data);
     expect(directory).toContain('href="/artist/test-artist/"');

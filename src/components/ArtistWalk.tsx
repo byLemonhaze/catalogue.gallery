@@ -11,7 +11,6 @@ import '../home-mission.css';
 const stops = [
     { id: 'refikanadol', theme: 'Scale', copy: 'Start with a room. In Works, find an installation with someone standing beside it. That small figure tells you how much space the work takes up.' },
     { id: 'robness', theme: 'Remix', copy: 'Dig into the archive. Choose RarePepes or SuperRare, select Oldest, and press GO. Switch platforms and see how a different history of crypto art comes into view.' },
-    { id: 'fvckrender', theme: 'Light', copy: 'Look for Catch the Light. Compare the exhibition photographs with the event recap. Watch how the reflections change when the work fills a screen on a London street.' },
     { id: 'ack', displayName: 'ACK', theme: 'Colour', copy: 'In Alpha Centauri Kid’s Collections, open The Great Color Study. Pick a colour near the edge of a work. Follow it through the image and see where your eye lands.' },
 ];
 

@@ -1,3 +1,4 @@
+import { featuredProfile } from '../../shared/profileVisibility'
 import { publicationDate } from '../lib/publicationDate';
 import { PublicPageContext } from '../lib/publicPageData';
 import { useContext, useEffect, useState } from 'react'
@@ -109,9 +110,9 @@ async function fetchSanityArticles(): Promise<ArticleRecord[]> {
             type,
             excerpt,
             "hasContent": defined(content) && content != "",
-            "featuredArtistId": featuredArtist->slug.current,
-            "featuredArtistType": featuredArtist->_type,
-            "featuredArtistThumbnailUrl": featuredArtist->thumbnail.asset->url,
+            "featuredArtistId": ${featuredProfile}.slug.current,
+            "featuredArtistType": ${featuredProfile}._type,
+            "featuredArtistThumbnailUrl": ${featuredProfile}.thumbnail.asset->url,
             thumbnailPath,
             "thumbnailUrl": thumbnail.asset->url
         }`

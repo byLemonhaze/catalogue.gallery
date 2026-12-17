@@ -3,6 +3,10 @@ export const onRequestGet = async ({ request }: { request: Request }): Promise<R
     const url = new URL(request.url);
     const asset = url.searchParams.get('asset') || '';
     const width = url.searchParams.get('w') || '900';
+    // Older carousel and world links can request this retired thumbnail by hash.
+    if (asset === '9b0066d5ea4e247e40a344ec4ebbbda51576ec18-800x445.jpg') {
+        return new Response('Image unavailable', { status: 404, headers: { 'X-Robots-Tag': 'noindex' } });
+    }
     if (!/^[a-f0-9]+-\d+x\d+\.(jpg|jpeg|png|webp|gif|avif)$/.test(asset) || !['450', '900', '1200'].includes(width)) return new Response('Invalid image', { status: 400 });
     const upstream = await fetch(`https://cdn.sanity.io/images/ebj9kqfo/production/${asset}?w=${width}&q=80&auto=format`);
     if (!upstream.ok) return new Response('Image unavailable', { status: upstream.status });

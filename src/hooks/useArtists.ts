@@ -1,3 +1,4 @@
+import { isListedProfile, listedProfileFilter } from '../../shared/profileVisibility';
 import { PublicPageContext } from '../lib/publicPageData';
 import { useContext, useState, useEffect } from 'react';
 import { client } from '../sanity/client';
@@ -41,7 +42,7 @@ let pending: Promise<Artist[]> | null = null;
 function fetchArtists(): Promise<Artist[]> {
     if (artistCache) return Promise.resolve(artistCache);
     if (pending) return pending;
-    const query = `*[_type in ["artist", "gallery", "collector"] && (status == "published" || !defined(status))] | order(name asc) {
+    const query = `*[_type in ["artist", "gallery", "collector"] && (status == "published" || !defined(status)) && ${listedProfileFilter}] | order(name asc) {
         "id": coalesce(slug.current, _id), "type": _type, name, subtitle, shortBio, "createdAt": _createdAt, websiteUrl, thumbnail,
         template, desktopExitPosition, mobileExitPosition
     }`;
@@ -54,7 +55,7 @@ function fetchArtists(): Promise<Artist[]> {
                 new Promise<never>((_, reject) => { timer = setTimeout(() => { controller.abort(); reject(new Error('Artist request timed out')); }, 10000); }),
             ]);
             if (!Array.isArray(data)) throw new Error('Unexpected Sanity response');
-            const mapped = data.map(artist => ({ ...artist, isSanity: true }));
+            const mapped = data.filter(isListedProfile).map(artist => ({ ...artist, isSanity: true }));
             artistCache = mapped;
             return mapped;
         } finally { clearTimeout(timer); pending = null; }
@@ -63,7 +64,7 @@ function fetchArtists(): Promise<Artist[]> {
 }
 export function useArtists(enabled = true) {
     const initial = useContext(PublicPageContext);
-    const [artists, setArtists] = useState<Artist[]>(initial?.artists || artistCache || []);
+    const [artists, setArtists] = useState<Artist[]>(() => initial?.artists.filter(isListedProfile) || artistCache || []);
     const [loading, setLoading] = useState(!initial && !artistCache);
     const [error, setError] = useState<string | null>(null);
     useEffect(() => {

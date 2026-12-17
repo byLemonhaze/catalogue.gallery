@@ -1,3 +1,5 @@
+import { isListedProfile, listedProfileFilter } from '../../shared/profileVisibility';
+
 type EnvVars = Record<string, unknown>;
 
 type SanityArtistRow = {
@@ -35,14 +37,14 @@ function jsonResponse(body: Record<string, unknown>, status = 200) {
     });
 }
 
-export const onRequestOptions: PagesFunction = async () => {
+export const onRequestOptions = async () => {
     return new Response(null, {
         status: 204,
         headers: corsHeaders(),
     });
 };
 
-export const onRequestGet: PagesFunction<EnvVars> = async ({ request, env }) => {
+export const onRequestGet = async ({ request, env }: { request: Request; env: EnvVars }) => {
     const requestUrl = new URL(request.url);
     const typeFilter = requestUrl.searchParams.get('type')?.trim().toLowerCase() || '';
     const limitParam = requestUrl.searchParams.get('limit')?.trim() || '';
@@ -63,7 +65,7 @@ export const onRequestGet: PagesFunction<EnvVars> = async ({ request, env }) => 
     const siteOrigin = requestUrl.origin;
 
     const typeClause = typeFilter ? ` && _type == "${typeFilter}"` : '';
-    const query = `*[_type in ["artist", "gallery", "collector"] && (status == "published" || !defined(status))${typeClause}] | order(name asc)[0...${limit}]{
+    const query = `*[_type in ["artist", "gallery", "collector"] && (status == "published" || !defined(status)) && ${listedProfileFilter}${typeClause}] | order(name asc)[0...${limit}]{
         "id": coalesce(slug.current, _id),
         "slug": slug.current,
         "type": _type,
@@ -90,7 +92,7 @@ export const onRequestGet: PagesFunction<EnvVars> = async ({ request, env }) => 
         const body = await sanityRes.json() as { result?: SanityArtistRow[] };
         const rows = Array.isArray(body.result) ? body.result : [];
 
-        const artists = rows.map((row) => {
+        const artists = rows.filter(isListedProfile).map((row) => {
             const slug = row.slug || row.id;
             const route = row.type === 'gallery'
                 ? `/gallery/${encodeURIComponent(slug)}`

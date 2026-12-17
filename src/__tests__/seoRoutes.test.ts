@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 vi.mock('../../functions/_lib/renderPublic', () => ({ publicPageData: async () => ({}), renderPublicDocument: async (html: string) => html }));
 import { onRequestGet as article } from '../../functions/stories/[slug]';
 import { onRequestGet as artist } from '../../functions/artist/[slug]';
+import { onRequestGet as artistFeed } from '../../functions/api/artists';
 import { onRequestGet as gallery } from '../../functions/gallery/[slug]';
 import { onRequestGet as dispatch } from '../../functions/dispatch/[slug]';
 import { onRequestGet as sitemap } from '../../functions/sitemap.xml';
@@ -10,6 +11,7 @@ const shell = '<html><head><title>Old</title></head><body><div id="root"></div><
 const assets = vi.fn(async (req: Request) => req.method === 'HEAD' ? new Response(null, { status: 404 }) : new Response(shell));
 const env = { SANITY_PROJECT_ID: 'test-project', ASSETS: { fetch: assets } };
 const profile = { id: 'new-artist', type: 'artist', name: 'New artist', subtitle: 'Generative art', websiteUrl: 'https://example.com', thumbnailUrl: 'https://images.example.com/art.jpg' };
+const retired = { ...profile, id: 'fvckrender', name: 'FVCKRENDER' };
 const post = { id: 'new-story', title: 'New story', excerpt: 'A newly published story.', updatedAt: '2026-10-10T12:00:00Z' };
 const context = (path: string, slug: string) => ({ request: new Request(`https://catalogue.gallery${path}`), env, params: { slug } });
 afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
@@ -47,6 +49,28 @@ it('returns an actual 404 for unknown artists', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ result: [] })));
     expect((await artist(context('/artist/missing/', 'missing'))).status).toBe(404);
 });
+it('serves noindex 404s for a retired profile and world even during a CMS outage', async () => {
+    const { onRequestGet: world } = await import('../../functions/artist/[slug]/world');
+    const fetch = vi.fn().mockRejectedValue(new Error('offline'));
+    vi.stubGlobal('fetch', fetch);
+    for (const response of [
+        await artist(context('/artist/fvckrender/', retired.id)),
+        await world(context('/artist/fvckrender/world/', retired.id)),
+    ]) {
+        expect(response.status).toBe(404);
+        expect(response.headers.get('X-Robots-Tag')).toContain('noindex');
+        expect(await response.text()).not.toContain('id="catalogue-profile"');
+    }
+    expect(fetch).not.toHaveBeenCalled();
+});
+it('filters the public API before its limit and counts only visible rows', async () => {
+    const fetch = vi.fn().mockResolvedValue(Response.json({ result: [retired, profile] }));
+    vi.stubGlobal('fetch', fetch);
+    const response = await artistFeed(context('/api/artists?type=artist&limit=1', ''));
+    const query = new URL(fetch.mock.calls[0][0]).searchParams.get('query');
+    expect(query).toMatch(/fvckrender.*\[0\.\.\.1\]/);
+    expect(await response.json()).toMatchObject({ count: 1, artists: [{ id: profile.id }] });
+});
 it('redirects wrong-type aliases to the correct profile while preserving tracking parameters', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ result: [profile] })));
     const response = await gallery(context('/gallery/new-artist/?utm_source=x', 'new-artist'));
@@ -71,8 +95,9 @@ it('does not canonicalize preview pages to the preview host', async () => {
     expect(await response.text()).toContain('href="https://catalogue.gallery/stories/new-story/"');
 });
 it('refreshes sitemap inventory and excludes the editorial workspace', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(Response.json({ result: [profile] })).mockResolvedValueOnce(Response.json({ result: [post] })).mockResolvedValueOnce(Response.json({ result: [] })));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(Response.json({ result: [retired, profile] })).mockResolvedValueOnce(Response.json({ result: [post] })).mockResolvedValueOnce(Response.json({ result: [] })));
     const response = await sitemap({ env }); const xml = await response.text();
+    expect(xml).not.toContain(retired.id);
     expect(response.status).toBe(200); expect(response.headers.get('Content-Type')).toContain('application/xml');
     expect(xml).toContain('/artist/new-artist/'); expect(xml).toContain('/stories/new-story/'); expect(xml).not.toContain('content-lab'); expect(xml).toContain('/dispatch/2026-11-11/');
 });

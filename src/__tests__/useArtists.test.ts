@@ -57,6 +57,20 @@ describe('useArtists', () => {
         expect(result.current.error).toBeTruthy()
     })
 
+    it('keeps a retired artist out of the shared cache even with a stale response', async () => {
+        const fetch = vi.fn().mockResolvedValue([
+            { id: 'fvckrender', name: 'FVCKRENDER', type: 'artist' },
+            { id: 'ack', name: 'ACK', type: 'artist' },
+        ])
+        vi.doMock('../sanity/client', () => ({ client: { fetch } }))
+        const { useArtists } = await import('../hooks/useArtists')
+        const first = renderHook(() => useArtists())
+        await waitFor(() => expect(first.result.current.loading).toBe(false))
+        const cached = renderHook(() => useArtists())
+        expect(cached.result.current.artists.map(a => a.id)).toEqual(['ack'])
+        expect(fetch).toHaveBeenCalledTimes(1)
+    })
+
     it('sets an error message when Sanity returns an empty array', async () => {
         vi.doMock('../sanity/client', () => ({
             client: { fetch: vi.fn().mockResolvedValue([]) },
